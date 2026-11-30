@@ -4,6 +4,7 @@ import {
   LEGACY_REPORT_FIELDS,
   findHiddenLegacyReportFields,
   legacyReportFieldIdsToFetch,
+  splitByDirectory,
   toLegacyGrantReport,
   toLegacyGrantReports
 } from './airtableLegacyReports'
@@ -224,5 +225,36 @@ describe('findHiddenLegacyReportFields', () => {
       'Report type',
       'Report Num'
     ])
+  })
+})
+
+describe('splitByDirectory', () => {
+  const report = (grantId: string, reportNumber = 1) => ({
+    grantId,
+    reportType: 'Interim Report' as const,
+    reportNumber,
+    url: FORUM_URL
+  })
+
+  it('keeps the reports of directory grants', () => {
+    const { kept } = splitByDirectory(
+      [report(GRANT_ID), report(OTHER_GRANT_ID)],
+      new Set([GRANT_ID])
+    )
+    expect(kept).toEqual([report(GRANT_ID)])
+  })
+
+  it('lists each other grant once, sorted', () => {
+    const { skippedGrantIds } = splitByDirectory(
+      [report(OTHER_GRANT_ID), report(OTHER_GRANT_ID, 2), report(GRANT_ID)],
+      new Set()
+    )
+    expect(skippedGrantIds).toEqual([GRANT_ID, OTHER_GRANT_ID].sort())
+  })
+
+  it('lists no grant when every report is in the directory', () => {
+    expect(
+      splitByDirectory([report(GRANT_ID)], new Set([GRANT_ID])).skippedGrantIds
+    ).toEqual([])
   })
 })

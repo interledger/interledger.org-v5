@@ -50,6 +50,7 @@ import {
 import {
   findHiddenLegacyReportFields,
   legacyReportFieldIdsToFetch,
+  splitByDirectory,
   toLegacyGrantReports
 } from '../src/utils/main/airtableLegacyReports'
 import {
@@ -463,16 +464,25 @@ function writeStepOutput(name: string, value: number): void {
   appendFileSync(file, `${name}=${value}\n`)
 }
 
-// Only grants in the directory have a card, so the file keeps their links only.
+// Only grants in the directory have a card, so the file keeps their links
+// only. The others are logged by record ID, so Programs can open each one in
+// Airtable and decide whether it should be published.
 function keepDirectoryGrants(
   reports: LegacyGrantReport[],
   directory: TableRecord[]
 ): LegacyGrantReport[] {
-  const grantIds = new Set(directory.map(({ id }) => id))
-  const kept = reports.filter(({ grantId }) => grantIds.has(grantId))
+  const { kept, skippedGrantIds } = splitByDirectory(
+    reports,
+    new Set(directory.map(({ id }) => id))
+  )
   console.log(
     `ℹ️  Legacy grant reports: ${kept.length} (${reports.length - kept.length} on grants not in the directory)`
   )
+  if (skippedGrantIds.length > 0) {
+    console.log(
+      `ℹ️  ${skippedGrantIds.length} grant(s) not in the directory have legacy reports. Open each in Airtable (needs base access): https://airtable.com/${BASE_ID}/${PROJECTS_TABLE_ID}/<record ID>\n${skippedGrantIds.map((id) => `  - ${id}`).join('\n')}`
+    )
+  }
   return kept
 }
 

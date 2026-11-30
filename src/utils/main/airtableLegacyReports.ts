@@ -229,3 +229,24 @@ export function findHiddenLegacyReportFields(
 export function legacyReportFieldIdsToFetch(): string[] {
   return Object.values(LEGACY_REPORT_FIELDS).map(({ id }) => id)
 }
+
+export interface DirectoryGrantSplit {
+  kept: LegacyGrantReport[]
+  // Each grant outside the directory once, sorted, so the log is stable.
+  skippedGrantIds: string[]
+}
+
+// Only grants in the directory have a card, so the file keeps their links
+// only. The other grants are listed by record ID: the sync log is public,
+// and an ID names no grant without access to the base (Sarah, Slack
+// 2026-11-30). Never log their names.
+export function splitByDirectory(
+  reports: readonly LegacyGrantReport[],
+  directoryGrantIds: ReadonlySet<string>
+): DirectoryGrantSplit {
+  const kept = reports.filter(({ grantId }) => directoryGrantIds.has(grantId))
+  const skipped = reports
+    .map(({ grantId }) => grantId)
+    .filter((grantId) => !directoryGrantIds.has(grantId))
+  return { kept, skippedGrantIds: [...new Set(skipped)].sort() }
+}

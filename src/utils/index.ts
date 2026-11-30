@@ -294,8 +294,10 @@ export {
   LEGACY_REPORT_FIELDS,
   findHiddenLegacyReportFields,
   legacyReportFieldIdsToFetch,
+  splitByDirectory,
   toLegacyGrantReport,
   toLegacyGrantReports,
+  type DirectoryGrantSplit,
   type LegacyReportsResult
 } from './main/airtableLegacyReports'
 export {
