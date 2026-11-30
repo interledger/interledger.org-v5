@@ -51,7 +51,7 @@ As in ADR-005, rich text is a deliberate exception: body content is editor-drive
 
 ### Path grouping algorithm — `normalizePath(rawPath)`
 
-1. If the path is external, check whether the domain matches one of a fixed set of special cases; if so, resolve to that name, otherwise resolve to `other_external`. The special cases are: `tito`, `submittable`, `github`, `webmonetization`, `openpayments`, `rafiki`, `learn.interledger`, `wallet`, `slack`, `x`, `linkedin`, `youtube`, `instagram`, `facebook`, `mastodon`.
+1. If the path is external, check whether the domain matches one of a fixed set of special cases; if so, resolve to that name, otherwise resolve to `other_external`. The special cases are: `tito`, `submittable`, `github`, `webmonetization`, `openpayments`, `rafiki`, `learn.interledger`, `wallet`, `slack`, `x`, `linkedin`, `youtube`, `instagram`, `facebook`, `mastodon`, `podcast_interledger`, `eventtia`, `hubspot`, `google`. `src/utils/main/umamiExternalDomains.ts` maps each domain to its name.
 2. If the path is internal, strip `https://`, `http://`, `www`, and any URL parameters.
 3. Strip the locale prefix using the project's `locales` export — exact match only, never pattern-matched (`go`, `do` are not locales).
 4. Strip the literal `summit` and `hackathon` segments.

@@ -43,6 +43,44 @@ describe('getExternalGroupName', () => {
     expect(getExternalGroupName('join.slack.com')).toBe('slack')
   })
 
+  it('groups our own Submittable domain under submittable', () => {
+    expect(getExternalGroupName('submit.interledger.org')).toBe('submittable')
+  })
+
+  it('groups Eventtia event pages', () => {
+    expect(getExternalGroupName('live.eventtia.com')).toBe('eventtia')
+  })
+
+  it('groups every HubSpot domain under hubspot', () => {
+    expect(getExternalGroupName('2fdb7i.share-eu1.hsforms.com')).toBe('hubspot')
+    expect(getExternalGroupName('meetings-eu1.hubspot.com')).toBe('hubspot')
+    expect(
+      getExternalGroupName('146747646.fs1.hubspotusercontent-eu1.net')
+    ).toBe('hubspot')
+    expect(getExternalGroupName('hubspotusercontent-na1.net')).toBe('hubspot')
+  })
+
+  it('groups every Google service under google', () => {
+    for (const host of [
+      'drive.google.com',
+      'docs.google.com',
+      'meet.google.com',
+      'calendar.google.com',
+      'forms.gle',
+      'goo.gl'
+    ]) {
+      expect(getExternalGroupName(host)).toBe('google')
+    }
+  })
+
+  it('keeps YouTube separate from google', () => {
+    expect(getExternalGroupName('www.youtube.com')).toBe('youtube')
+  })
+
+  it('does not match a domain that only ends with a known name', () => {
+    expect(getExternalGroupName('notgoogle.com')).toBe(OTHER_EXTERNAL)
+  })
+
   it('strips a leading www. before matching', () => {
     expect(getExternalGroupName('www.github.com')).toBe('github')
   })

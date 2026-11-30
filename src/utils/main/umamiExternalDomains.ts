@@ -7,6 +7,7 @@
 const EXTERNAL_DOMAIN_GROUPS: Record<string, string> = {
   'ti.to': 'tito',
   'submittable.com': 'submittable', // seen as interledger.submittable.com
+  'submit.interledger.org': 'submittable', // our own domain for Submittable
   'github.com': 'github',
   'webmonetization.org': 'webmonetization',
   'openpayments.dev': 'openpayments',
@@ -21,7 +22,19 @@ const EXTERNAL_DOMAIN_GROUPS: Record<string, string> = {
   'youtu.be': 'youtube',
   'instagram.com': 'instagram',
   'facebook.com': 'facebook',
-  'podcast.interledger.org': 'podcast_interledger'
+  'podcast.interledger.org': 'podcast_interledger',
+  'eventtia.com': 'eventtia', // seen as live.eventtia.com
+  // HubSpot serves forms, meeting links and file downloads from separate
+  // domains, and the file hosts carry a region in the domain itself.
+  'hubspot.com': 'hubspot',
+  'hsforms.com': 'hubspot',
+  'hubspotusercontent-eu1.net': 'hubspot',
+  'hubspotusercontent-na1.net': 'hubspot',
+  // google.com covers Drive, Docs, Forms, Meet and Calendar. YouTube keeps
+  // its own group above.
+  'google.com': 'google',
+  'forms.gle': 'google',
+  'goo.gl': 'google'
 }
 
 // Mastodon is federated (no shared hostname across instances), except
