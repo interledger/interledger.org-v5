@@ -6,6 +6,8 @@ This repository contains the source code for the [Interledger Foundation website
 
 It represents the **fifth major iteration** of interledger.org. For background on previous versions and the site’s evolution, see the [project wiki](https://github.com/interledger/interledger.org-v5/wiki#background).
 
+> **Deploying to production?** Follow [Production deployment](https://github.com/interledger/interledger.org-v5/wiki#production-deployment) in the wiki. Production is published with the Force Reset GitHub workflow, not by merging.
+
 ## Table of Contents
 
 1. [About the Project](#about-the-project)
@@ -368,7 +370,8 @@ For more information on Strapi lifecycles, synchronization scripts and preview f
 
 - **`main`**:
   - Serves the live production website.
-  - Merges to `main` trigger a Netlify rebuild of the production site.
+  - Updates to `main` trigger a Netlify rebuild of the production site.
+  - Production is published by a GitHub workflow. See [Production deployment](https://github.com/interledger/interledger.org-v5/wiki#production-deployment) in the wiki for the steps.
 
 - **`staging`**:
   - Serves the live staging website (deployed via Netlify).
