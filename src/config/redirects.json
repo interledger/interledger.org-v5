@@ -93,6 +93,36 @@
       "status": 301
     },
     {
+      "source": "/grant/call-for-papers/cross-border-micropayments-interledger/",
+      "destination": "/blog/cross-border-micropayments-interledger/",
+      "status": 301
+    },
+    {
+      "source": "/grant/call-for-papers/digital-credit-infrastructure-nigeria/",
+      "destination": "/blog/digital-credit-infrastructure-nigeria/",
+      "status": 301
+    },
+    {
+      "source": "/grant/call-for-papers/financial-inclusion-nepal/",
+      "destination": "/blog/financial-inclusion-nepal/",
+      "status": 301
+    },
+    {
+      "source": "/grant/call-for-papers/namma-yatri-digital-financial-inclusion-india/",
+      "destination": "/blog/namma-yatri-digital-financial-inclusion-india/",
+      "status": 301
+    },
+    {
+      "source": "/grant/call-for-papers/privacy-inclusive-financial-access-framework/",
+      "destination": "/blog/privacy-inclusive-financial-access-framework/",
+      "status": 301
+    },
+    {
+      "source": "/grant/call-for-papers/taxes-digital-financial-services-africa/",
+      "destination": "/blog/taxes-on-digital-financial-services-in-africa/",
+      "status": 301
+    },
+    {
       "source": "/grant/financial-services/",
       "destination": "/grant/innovation/financial-services/",
       "status": 301
@@ -333,6 +363,36 @@
     {
       "source": "/es/grant/call-for-papers/community-led-financial-infrastructure-kenya/",
       "destination": "/es/blog/community-led-financial-infrastructure-kenya/",
+      "status": 301
+    },
+    {
+      "source": "/es/grant/call-for-papers/cross-border-micropayments-interledger/",
+      "destination": "/es/blog/cross-border-micropayments-interledger/",
+      "status": 301
+    },
+    {
+      "source": "/es/grant/call-for-papers/digital-credit-infrastructure-nigeria/",
+      "destination": "/es/blog/digital-credit-infrastructure-nigeria/",
+      "status": 301
+    },
+    {
+      "source": "/es/grant/call-for-papers/financial-inclusion-nepal/",
+      "destination": "/es/blog/financial-inclusion-nepal/",
+      "status": 301
+    },
+    {
+      "source": "/es/grant/call-for-papers/namma-yatri-digital-financial-inclusion-india/",
+      "destination": "/es/blog/namma-yatri-digital-financial-inclusion-india/",
+      "status": 301
+    },
+    {
+      "source": "/es/grant/call-for-papers/privacy-inclusive-financial-access-framework/",
+      "destination": "/es/blog/privacy-inclusive-financial-access-framework/",
+      "status": 301
+    },
+    {
+      "source": "/es/grant/call-for-papers/taxes-digital-financial-services-africa/",
+      "destination": "/es/blog/taxes-on-digital-financial-services-in-africa/",
       "status": 301
     },
     {

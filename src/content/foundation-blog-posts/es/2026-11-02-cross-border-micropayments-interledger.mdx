@@ -1,17 +1,29 @@
 ---
 title: 'Micropagos transfronterizos más económicos con Interledger'
-pathSlug: '/grant/call-for-papers/cross-border-micropayments-interledger/'
-section: 'foundation'
-heading: 'Cómo hacer que los pequeños pagos globales realmente funcionen: rutas más inteligentes y económicas con Interledger (frente a Lightning y el dinero móvil)'
 description: 'Descubra cómo Interledger permite realizar micropagos transfronterizos más rápidos y económicos, y compare su rendimiento con Lightning Network y el dinero móvil.'
-authorBios:
+date: 2026-11-02
+pathSlug: /cross-border-micropayments-interledger/
+featured: false
+locale: es
+localizes: /cross-border-micropayments-interledger/
+featureImage: '/uploads/img/original/Blogs_10_b2ce4a1f46.jpg'
+featureImageBlur: 'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAABwAwCdASoUAAoAPu1iqk4ppaQiMAgBMB2JYw2wBRpQ7dhvBTAA/u2NuXJiBjMdDSKc4mstBCQdf++rvEA437uSysxVrivXNhNCQAAA'
+thumbnailImage: '/uploads/img/original/Blogs_10_b2ce4a1f46.jpg'
+articleBios:
   - author: 'Yash Sancheti'
+    link: 'https://www.linkedin.com/in/yashsancheti24/'
     text: 'Yash Sancheti es un profesional de la ciberseguridad con experiencia en pruebas de penetración, desarrollo seguro y DevSecOps. Obtuvo su licenciatura en ciencias de la computación e ingeniería en el Jaypee Institute of Information Technology, donde adquirió sólidos conocimientos en C/C++, JavaScript, estructuras de datos, algoritmos y prácticas de codificación segura. Su experiencia en seguridad incluye su participación en Google Summer of Code como colaborador de seguridad para la Iniciativa Mifos, donde realizó pruebas de seguridad manuales y automatizadas, implementó múltiples correcciones y desarrolló scripts de CodeQL para reforzar la seguridad de las plataformas web Apache Fineract y Mifos. Posteriormente, trabajó en Crosslake Technologies como especialista en pruebas de penetración, donde realizó evaluaciones exhaustivas de las redes y aplicaciones de los clientes y elaboró informes detallados de remediación. Además de su experiencia profesional, ha informado sobre vulnerabilidades a organizaciones como Rocket.Chat, Domino’s, Netgear, ESET, InfluxData y Aditya Birla, por lo que ha recibido reconocimientos, menciones en sus respectivos Hall of Fame y cartas de agradecimiento. Actualmente, trabaja como especialista en DevSecOps en Nucleus Systems, donde se centra en integrar la seguridad en las canalizaciones de CI/CD, mejorar la seguridad de las aplicaciones y desarrollar herramientas automatizadas para la detección proactiva de amenazas.'
-locale: 'es'
-localizes: '/grant/call-for-papers/cross-border-micropayments-interledger/'
+    image: '/uploads/img/original/Screenshot_2026_10_14_at_19_17_25_386bb779c9.png'
+    imageAlt: 'Yash Sancheti'
+categories:
+  - 'Thought Leadership'
+relatedArticles:
+  - '/blog/taxes-on-digital-financial-services-in-africa/'
+  - '/blog/digital-credit-infrastructure-nigeria/'
+  - '/blog/community-led-financial-infrastructure-kenya/'
 ---
 
-<ReportIntro>
+<Paragraph>
 
 **Introducción: el costo de un pago de USD 5**
 
@@ -19,13 +31,7 @@ Imagine realizar una tarea en línea como trabajador independiente por 5 dólare
 
 La buena noticia es que las tecnologías de pago emergentes están en condiciones de cambiar esta situación. Las innovaciones basadas en blockchain, como la Bitcoin Lightning Network, ya permiten realizar micropagos casi instantáneos con comisiones mínimas. Del mismo modo, el Interledger Protocol (ILP), un protocolo abierto para enrutar dinero entre distintas redes, se ha utilizado en pruebas de Web Monetization (por ejemplo, mediante Coil) para enviar pequeños pagos a los creadores en tiempo real. Estas nuevas “infraestructuras digitales de pago” sugieren que enviar USD 0,10 o USD 1 debería ser tan fácil y económico como enviar un correo electrónico. Sin embargo, pese a este potencial, faltan datos rigurosos y comparables en igualdad de condiciones sobre su desempeño real en los micropagos transfronterizos. ¿Cómo se compara Lightning con ILP en la práctica? ¿Puede alguno de los dos superar realmente a los servicios tradicionales de dinero móvil o a las transferencias bancarias para un pago de 1 dólar, por ejemplo, de Estados Unidos a Kenia?
 
-</ReportIntro>
-
-<ReportSection>
-
 ## Lo que mi investigación busca resolver
-
-<ReportText type="Paragraph">
 
 La investigación aborda directamente esta pregunta: ¿cómo podemos hacer que los pequeños pagos internacionales sean más rápidos, económicos y confiables, de una manera que realmente funcione para los trabajadores independientes y los creadores de contenido de todo el mundo? Para averiguarlo, estoy realizando una comparación directa de tres vías de pago para micropagos:
 
@@ -39,29 +45,13 @@ Más allá de comparar las tecnologías existentes, una innovación central de e
 
 Esta investigación propone un nuevo “algoritmo de enrutamiento basado en costos” para ILP que determinará de forma dinámica la ruta más económica y confiable para un pago. En términos técnicos, se trata de una variante de un algoritmo de K rutas más cortas con una nueva ponderación de las penalizaciones. En pocas palabras, analizará varias rutas y seleccionará aquella que tenga el menor costo y mayores probabilidades de éxito. Como resultado clave, este algoritmo se implementará en un conector de ILP prototipo (en Rust) y se publicará como código abierto para la comunidad.
 
-</ReportText>
-
-</ReportSection>
-
-<ReportSection>
-
 ## ¿Por qué es importante esto ahora?
-
-<ReportText type="Paragraph">
 
 A pesar de los avances de la tecnología financiera, enviar pequeños pagos transfronterizos sigue siendo prohibitivamente costoso, y las comisiones suelen superar con creces el objetivo del 3 % establecido por las Naciones Unidas. Para los trabajadores independientes que reciben pagos de montos muy pequeños, este es un problema crítico. Un estudio piloto reciente realizado en Kenia mostró que las comisiones convencionales por un pago de 5 dólares podían alcanzar casi el 29%, mientras que una ruta digital optimizada redujo ese porcentaje a solo el 2 %, lo que representa una reducción del 93 %. Esto pone de relieve una enorme oportunidad de aumentar los ingresos de los creadores de contenido.
 
 El momento para realizar esta investigación es crucial. Organismos reguladores como el Grupo de Acción Financiera Internacional (GAFI) y los bancos centrales están definiendo activamente el futuro de los pagos digitales y las CBDC. Esta investigación busca ofrecer un plan de referencia oportuno que demuestre cómo lograr transferencias seguras y de muy bajo costo que cumplan con los estándares modernos de cumplimiento normativo y, de este modo, contribuir a orientar el desarrollo de un sistema de pagos global más equitativo.
 
-</ReportText>
-
-</ReportSection>
-
-<ReportSection>
-
 ## Cómo lo haremos: resumen de la metodología
-
-<ReportText type="Paragraph">
 
 1. **Pruebas de pagos en condiciones reales:** La fase empírica de esta investigación implicará automatizar cientos de microtransacciones a través de los tres canales (ILP, Lightning y tradicional). Mediante el envío de pequeños pagos a través de corredores como EE. UU.→Kenia e India→México, el estudio ofrecerá una visión amplia del desempeño de cada método. En cada prueba se registrarán meticulosamente el monto enviado y el monto recibido, las comisiones totales, el tiempo de transferencia y cualquier error. Posteriormente, se utilizará un análisis estadístico para determinar si existen diferencias significativas en términos de costo y velocidad entre los métodos.
 
@@ -69,15 +59,7 @@ El momento para realizar esta investigación es crucial. Organismos reguladores 
 
 3. **Perspectivas de los usuarios y sobre las políticas:** Para fundamentar las conclusiones cuantitativas, la investigación incorporará datos cualitativos mediante entrevistas a aproximadamente 30 trabajadores independientes de Kenia y México sobre sus experiencias con los pagos. Además, se realizará una revisión de las políticas para contrastar cada método de pago con las normativas vigentes (como las directrices del GAFI) con el fin de identificar cualquier brecha en el cumplimiento y garantizar que las soluciones propuestas sean responsables y seguras.
 
-</ReportText>
-
-</ReportSection>
-
-<ReportSection>
-
 ## Impacto esperado: pagos más rápidos y mayores ingresos
-
-<ReportText type="Paragraph">
 
 Una hipótesis central de esta investigación es que un algoritmo de enrutamiento de ILP optimizado podría reducir significativamente las transacciones fallidas y los costos. Según los supuestos de trabajo relativos a las comisiones de red y los diferenciales de liquidez, se plantea la hipótesis de que el algoritmo propuesto podría reducir las comisiones entre un 35 % y un 50 % adicionales, además de los bajos costos que ILP ya ofrece. Estos supuestos se basan en las estructuras de comisiones de los conectores de ILP disponibles al público, los diferenciales de liquidez habituales en los corredores EE. UU.→Kenia e India→México y los parámetros de referencia de costos de las remesas obtenidos de estudios recientes.
 
@@ -87,15 +69,7 @@ Más allá de los costos, también deberían mejorar la velocidad y la confiabil
 
 También hay un beneficio más amplio en materia de inclusión: las comisiones más bajas hacen viable que los servicios paguen montos más pequeños con mayor frecuencia. Un problema habitual en la actualidad es que las plataformas establecen umbrales mínimos de pago (por ejemplo, “debe ganar 50 dólares antes de que le paguemos”), porque hacer una transferencia internacional de 5 dólares no resulta conveniente con los costos actuales. Si demostramos que las transferencias de USD 0,50 pueden realizarse de forma rentable, esto podría fomentar el cambio hacia modelos de pago más flexibles, lo que beneficiaría a quienes necesitan un acceso rápidamente a sus ingresos.
 
-</ReportText>
-
-</ReportSection>
-
-<ReportSection>
-
 ## Cumplimiento normativo e interoperabilidad
-
-<ReportText type="Paragraph">
 
 Un aspecto clave es garantizar que los pagos más económicos no sean más riesgosos. Para su adopción, las nuevas tecnologías deben cumplir con las normativas. Esta investigación examinará con detalle el cumplimiento de las normas de prevención del lavado de dinero y lucha contra el financiamiento del terrorismo mediante la evaluación de estos métodos de pago en función de los marcos normativos vigentes.
 
@@ -111,15 +85,7 @@ El objetivo es proporcionar evidencia y análisis que respalden una supervisión
 
 En lugar de elegir una red como la ganadora, estamos estudiando cómo lograr que sistemas como ILP y Lightning funcionen en conjunto. Un resultado clave será un prototipo que permita a Interledger enrutar un pago de forma inteligente a través de otra red si esta ofrece una ruta más económica o rápida. Esta interoperabilidad es crucial para crear un ecosistema de pagos unificado que ofrezca los costos más bajos y el mayor alcance posible.
 
-</ReportText>
-
-</ReportSection>
-
-<ReportSection>
-
 ## Conclusión: hacia pagos verdaderamente inclusivos
-
-<ReportText type="Paragraph">
 
 Esta investigación aborda un tema apremiante para la inclusión financiera digital: hacer que las microremesas sean viables para quienes dependen de ellas. Mediante la combinación de pruebas empíricas, optimización de redes y análisis de políticas, mi objetivo es demostrar un plan de referencia para los micropagos transfronterizos que sean rápidos, de costo ultrabajo y que cumplan con las normativas. Este trabajo contribuye directamente a la misión de Interledger Foundation al mejorar la tecnología y abordar las dimensiones normativas, de modo que las innovaciones puedan desarrollarse de manera responsable.
 
@@ -127,9 +93,7 @@ Si un trabajador independiente en México o un creador de contenido en Kenia pue
 
 A menudo se habla de inclusión financiera en términos generales, pero a veces son los pagos más pequeños los que marcan la mayor diferencia. Al hacer que esos pequeños pagos internacionales funcionen, damos un paso más hacia un futuro financiero equitativo para todos.
 
-</ReportText>
-
-<ReportText type="References">
+**Referencias**
 
 - GPFI. (2024). _Update to Leaders on Progress Towards the G20 Remittance Target_. [https://www.gpfi.org/sites/default/files/NEW%202024%20Update%20to%20Leaders%20on%20Progress%20Towards%20the%20G20%20Remittance%20Target.pdf](https://www.gpfi.org/sites/default/files/NEW%202024%20Update%20to%20Leaders%20on%20Progress%20Towards%20the%20G20%20Remittance%20Target.pdf)
 - Mercy Corps Ventures. (2022). _Stablecoin Digital Microwork in Kenya: Pilot Insights Report_ (resumen ejecutivo). [https://europe.mercycorps.org/sites/default/files/2022-02/Policy_Exec-Summary_MCV-Pilot-Insights-Report_Stablecoin-Digital-Microwork-in-Kenya-Web.pdf](https://europe.mercycorps.org/sites/default/files/2022-02/Policy_Exec-Summary_MCV-Pilot-Insights-Report_Stablecoin-Digital-Microwork-in-Kenya-Web.pdf)
@@ -137,6 +101,4 @@ A menudo se habla de inclusión financiera en términos generales, pero a veces 
 - Simplex. What is the Bitcoin Lightning Network? Instant, low-cost BTC payments explained. [https://www.simplex.com/what-is-the-bitcoin-lightning-network](https://www.simplex.com/what-is-the-bitcoin-lightning-network)
 - W3C. (2019). Interview: Coil on Interledger Protocol and Web Monetization. [https://www.w3.org/blog/2019/w3c-interview-coil-on-interledger-protocol-and-web-monetization/](https://www.w3.org/blog/2019/w3c-interview-coil-on-interledger-protocol-and-web-monetization/)
 
-</ReportText>
-
-</ReportSection>
+</Paragraph>
