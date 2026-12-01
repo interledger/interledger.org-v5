@@ -325,6 +325,35 @@ describe('getGrantReportRoutes', () => {
     expect(route?.props.reportOrdinal).toBe(2)
     expect(route?.props.grantReports[0]?.ordinal).toBe(2)
   })
+
+  it('numbers each report page within its type, on every page of the grant', () => {
+    const pages = [
+      report(),
+      report({
+        id: 'recReport0000002',
+        reportType: 'Final Report',
+        reportNumber: 2
+      }),
+      report({
+        id: 'recReport0000003',
+        reportType: 'Final Report',
+        reportNumber: 3
+      })
+    ]
+    const routes = getGrantReportRoutes(pages, sources)
+    expect(routes).not.toBeInstanceOf(Error)
+    const props = (routes as { props: GrantReportPageProps }[]).map(
+      (route) => route.props
+    )
+    expect(props.map(({ reportOrdinal }) => reportOrdinal)).toEqual([
+      null,
+      1,
+      2
+    ])
+    for (const { grantReports } of props) {
+      expect(grantReports.map(({ ordinal }) => ordinal)).toEqual([null, 1, 2])
+    }
+  })
 })
 
 describe('listGrantReports', () => {

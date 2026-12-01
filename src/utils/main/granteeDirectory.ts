@@ -28,11 +28,11 @@ import { generateSlug } from './slug'
 // The grantee directory: one card per grantee (an organisation or a person),
 // listing its published projects, each with links to its reports. Each
 // report links its page on this site, or else its older report, mostly on the
-// community forum. Both carry a type and a number, so the card says "Interim
-// report 1". Projects come from grantee-data.json, grantees from
-// grantee-profiles.json, report pages from grant-reports.json and older
-// reports from legacy-grant-reports.json. A grantee with no published project
-// is left out.
+// community forum. The card names each report by its type, and adds a number
+// only when the grant has several of that type (see reportOrdinal). Projects
+// come from grantee-data.json, grantees from grantee-profiles.json, report
+// pages from grant-reports.json and older reports from
+// legacy-grant-reports.json. A grantee with no published project is left out.
 
 export const GRANTEE_PAGE_SIZE = 10
 
@@ -52,8 +52,9 @@ export interface GranteeReportLink {
 
 export interface GranteeDirectoryProject extends GranteeProject {
   /**
-   * Report pages, or the project's forum links when it has no page. Empty
-   * shows "No reports published yet".
+   * One link per report: its page on this site, or else its older report.
+   * Project Links fill in only when the grant has no Submitted Reports rows.
+   * Empty shows "No reports published yet".
    */
   reports: GranteeReportLink[]
 }

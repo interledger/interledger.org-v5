@@ -28,9 +28,11 @@ export const granteeCardClasses = {
   budget: 'm-0 text-body-lg-standard text-neutral-75',
   // Radu's card v2: full-width buttons stacked below the project on mobile.
   // From tablet they sit to the right and wrap within half the row, so three
-  // reports take two lines instead of squeezing the project name.
+  // reports take two lines instead of squeezing the project name. shrink-0
+  // keeps a long name from taking that half, which pushed a button out of
+  // the card or wrapped two buttons that fit on one line.
   reports:
-    'flex flex-col gap-sm list-none m-0 p-0 tablet:ml-auto tablet:max-w-1/2 tablet:flex-row tablet:flex-wrap tablet:gap-md',
+    'flex flex-col gap-sm list-none m-0 p-0 tablet:ml-auto tablet:max-w-1/2 tablet:shrink-0 tablet:flex-row tablet:flex-wrap tablet:justify-end tablet:gap-md',
   reportItem: 'm-0 tablet:shrink-0',
   reportButton: 'w-full tablet:w-auto',
   noReports:
