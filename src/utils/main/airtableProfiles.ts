@@ -43,10 +43,6 @@ export const PROFILE_FIELDS = {
   bluesky: { id: 'fldKo5jpMoHJ2bN66', name: 'Bluesky' },
   grants: { id: 'fldc9Wi0mZwZXFeXA', name: 'Grants' },
   logo: { id: 'fldbL8WbThpsKU9DB', name: 'Logo' },
-  grantCount: { id: 'fld2R3A3WDskWJmXN', name: 'Grant Count' },
-  totalCommitted: { id: 'fldsX9MyDsB37agxB', name: 'Total Committed' },
-  // Counts legacy forum reports, not the Published Reports table (Ayden).
-  legacyReportCount: { id: 'fld2exqSN9ftx6mB4', name: 'Published Reports' },
   thematicTags: { id: 'fldXIj9KYq5l9Z3Qv', name: 'Thematic Tags' }
 } as const satisfies Record<string, { id: string; name: string }>
 
@@ -135,14 +131,6 @@ function createFieldReader(fields: Record<string, unknown>) {
         ? value
         : fail(key, 'linked record IDs', [])
     },
-    // Counts and sums are formulas and rollups. A broken one sends an
-    // { error } object instead of a number.
-    number(key: ProfileFieldKey): number {
-      const value = raw(key)
-      return typeof value === 'number' && Number.isFinite(value) && value >= 0
-        ? value
-        : fail(key, 'a number of 0 or more', 0)
-    },
     tags(key: ProfileFieldKey): string[] {
       return splitThematicTags(raw(key)) ?? fail(key, 'a list of tags', [])
     },
@@ -182,9 +170,6 @@ export function toGranteeProfile(
     linkedIn: read.optionalUrl('linkedIn'),
     bluesky: read.optionalUrl('bluesky'),
     grantIds: read.recordIds('grants'),
-    grantCount: read.number('grantCount'),
-    totalCommitted: read.number('totalCommitted'),
-    legacyReportCount: read.number('legacyReportCount'),
     thematicTags: read.tags('thematicTags')
   }
   const logoSource = read.logo('logo')
@@ -208,7 +193,7 @@ function findDuplicateSlugs(profiles: ParsedGranteeProfile[]): string[] {
 
 // Shapes every grantee. One bad profile fails the whole set, with every bad
 // profile listed. Zero grantees means the table or the token broke, because
-// every grantee is public, so it fails too. Sorted by slug for stable diffs.
+// the Grantees table always has rows, so it fails too. Sorted by slug for stable diffs.
 export function toGranteeProfiles(
   records: RawTableRecord[]
 ): ParsedGranteeProfile[] | Error {
@@ -227,8 +212,10 @@ export function toGranteeProfiles(
   return profiles.sort((a, b) => a.content.slug.localeCompare(b.content.slug))
 }
 
-// Every Grantees field is public (PRO-371). A field hidden in the view is a
-// field programs took off the site, so the sync stops and names it.
+// Every Grantees field is public for a published grantee (PRO-371). A field
+// hidden in the view is a field programs took off the site, so the sync stops
+// and names it. Rollups over all grants (Grant Count, Total Committed) are
+// never fetched: they count grants the site does not publish (INTORG-1423).
 export function findHiddenProfileFields(visibleFieldIds: string[]): string[] {
   return Object.values(PROFILE_FIELDS)
     .filter(({ id }) => !visibleFieldIds.includes(id))
@@ -237,4 +224,21 @@ export function findHiddenProfileFields(visibleFieldIds: string[]): string[] {
 
 export function profileFieldIdsToFetch(): string[] {
   return Object.values(PROFILE_FIELDS).map(({ id }) => id)
+}
+
+// Grants left out of the directory are left out on purpose: terminated or
+// disputed, or a grantee at risk if publicly tied to the funder (Ayden). The
+// Grantees view has no such filter, so the sync keeps only grantees with a
+// published grant, and only their published grants.
+export function keepPublishedGrantees(
+  profiles: readonly ParsedGranteeProfile[],
+  publishedGrantIds: ReadonlySet<string>
+): ParsedGranteeProfile[] {
+  return profiles.flatMap((profile) => {
+    const grantIds = profile.content.grantIds.filter((id) =>
+      publishedGrantIds.has(id)
+    )
+    if (grantIds.length === 0) return []
+    return [{ ...profile, content: { ...profile.content, grantIds } }]
+  })
 }

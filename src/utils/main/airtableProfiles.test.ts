@@ -3,6 +3,7 @@ import type { ParsedGranteeProfile, RawTableRecord } from '@/types/airtable'
 import {
   PROFILE_FIELDS,
   findHiddenProfileFields,
+  keepPublishedGrantees,
   profileFieldIdsToFetch,
   splitThematicTags,
   toGranteeProfile,
@@ -26,9 +27,6 @@ function grantee(
       [F.slug.id]: 'gib',
       [F.granteeType.id]: 'Organisation',
       [F.grants.id]: [GRANT_ID],
-      [F.grantCount.id]: 2,
-      [F.totalCommitted.id]: 50000,
-      [F.legacyReportCount.id]: 1,
       ...overrides
     }
   }
@@ -61,9 +59,6 @@ describe('toGranteeProfile', () => {
         linkedIn: null,
         bluesky: null,
         grantIds: [GRANT_ID],
-        grantCount: 2,
-        totalCommitted: 50000,
-        legacyReportCount: 1,
         thematicTags: []
       },
       logoSource: null
@@ -121,8 +116,7 @@ describe('toGranteeProfile', () => {
       toGranteeProfile(
         grantee({
           [F.slug.id]: 'Café-Gib',
-          [F.granteeType.id]: 'Company',
-          [F.totalCommitted.id]: { error: '#ERROR!' }
+          [F.granteeType.id]: 'Company'
         })
       )
     )
@@ -132,9 +126,6 @@ describe('toGranteeProfile', () => {
     )
     expect(error.message).toContain(
       '"Grantee Type": expected Organisation or Individual'
-    )
-    expect(error.message).toContain(
-      '"Total Committed": expected a number of 0 or more, got {"error":"#ERROR!"}'
     )
   })
 
@@ -287,5 +278,42 @@ describe('findHiddenProfileFields', () => {
     const visible = profileFieldIdsToFetch().filter((id) => id !== F.logo.id)
     expect(findHiddenProfileFields(visible)).toEqual(['Logo'])
     expect(findHiddenProfileFields(profileFieldIdsToFetch())).toEqual([])
+  })
+})
+
+describe('keepPublishedGrantees', () => {
+  const OTHER_GRANT_ID = 'recUSF6jZiBVoqG02'
+  const profile = (id: string, grantIds: string[]) =>
+    expectParsed(toGranteeProfile(grantee({ [F.grants.id]: grantIds }, id)))
+
+  it('leaves out a grantee with no published grant', () => {
+    expect(
+      keepPublishedGrantees(
+        [profile('recGrantee000001', [OTHER_GRANT_ID])],
+        new Set([GRANT_ID])
+      )
+    ).toEqual([])
+  })
+
+  it('keeps only the published grants of a grantee, in order', () => {
+    const kept = keepPublishedGrantees(
+      [
+        profile('recGrantee000001', [OTHER_GRANT_ID, GRANT_ID]),
+        profile('recGrantee000002', [OTHER_GRANT_ID])
+      ],
+      new Set([GRANT_ID])
+    )
+    expect(kept.map(({ content }) => [content.id, content.grantIds])).toEqual([
+      ['recGrantee000001', [GRANT_ID]]
+    ])
+  })
+
+  it('leaves out every grantee when no grant is published', () => {
+    expect(
+      keepPublishedGrantees(
+        [profile('recGrantee000001', [GRANT_ID])],
+        new Set()
+      )
+    ).toEqual([])
   })
 })

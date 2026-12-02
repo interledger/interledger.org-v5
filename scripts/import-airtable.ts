@@ -38,6 +38,7 @@ import { collectResults } from '../src/utils/shared/collectResults'
 import { tryCatchAsync } from '../src/utils/shared/tryCatch'
 import {
   findHiddenProfileFields,
+  keepPublishedGrantees,
   profileFieldIdsToFetch,
   toGranteeProfiles
 } from '../src/utils/main/airtableProfiles'
@@ -572,6 +573,19 @@ async function addReportImages(
   return reports
 }
 
+// Filtered before the logos, so a logo of an unpublished grantee is never
+// stored in public/. The log is public, so it gives a count, never a name.
+function keepPublishedProfiles(
+  profiles: ParsedGranteeProfile[],
+  publishedGrantIds: ReadonlySet<string>
+): ParsedGranteeProfile[] {
+  const kept = keepPublishedGrantees(profiles, publishedGrantIds)
+  console.log(
+    `ℹ️  Grantee profiles with a published grant: ${kept.length} (${profiles.length - kept.length} left out)`
+  )
+  return kept
+}
+
 async function addProfileLogos(
   parsedProfiles: ParsedGranteeProfile[]
 ): Promise<GranteeProfile[]> {
@@ -701,14 +715,26 @@ async function importAirtableData() {
   const reportsResult = await runSyncPart('Grant reports', async () => {
     return addReportImages(await fetchGrantReports(meta, apiToken))
   })
-  const profilesResult = await runSyncPart('Grantee profiles', async () =>
-    addProfileLogos(await fetchGranteeProfiles(meta, apiToken))
-  )
   // A failed directory names no grant as public, so the warnings fall back
   // to record IDs.
   const publicGrantIds = new Set(
     directoryResult instanceof Error ? [] : directoryResult.map(({ id }) => id)
   )
+  // Without the directory there is no list of published grants to filter
+  // the profiles by, so they are not fetched at all.
+  const profilesResult =
+    directoryResult instanceof Error
+      ? new Error(
+          'Grantee profiles: not synced, because the grantee directory failed'
+        )
+      : await runSyncPart('Grantee profiles', async () =>
+          addProfileLogos(
+            keepPublishedProfiles(
+              await fetchGranteeProfiles(meta, apiToken),
+              publicGrantIds
+            )
+          )
+        )
   const legacyResult = await runSyncPart('Legacy grant reports', () =>
     fetchLegacyGrantReports(meta, apiToken, publicGrantIds)
   )

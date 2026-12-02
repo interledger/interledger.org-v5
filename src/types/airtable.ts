@@ -133,14 +133,9 @@ export interface GranteeProfile {
   twitter: string | null
   linkedIn: string | null
   bluesky: string | null
-  // Projects record IDs. Each matches a record in grantee-data.json only
-  // when the grant is published in the directory.
+  // Projects record IDs of published grants only. Each matches a record in
+  // grantee-data.json.
   grantIds: string[]
-  grantCount: number
-  totalCommitted: number
-  // Legacy reports (community forum posts linked from Submitted Reports), not
-  // the new reports in grant-reports.json, despite the Airtable field name.
-  legacyReportCount: number
   thematicTags: string[]
   logo: SyncedImage | null
 }

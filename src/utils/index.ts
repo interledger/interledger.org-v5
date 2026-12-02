@@ -303,6 +303,7 @@ export {
   PROFILE_FIELDS,
   SLUG_PATTERN,
   findHiddenProfileFields,
+  keepPublishedGrantees,
   profileFieldIdsToFetch,
   splitThematicTags,
   toGranteeProfile,
