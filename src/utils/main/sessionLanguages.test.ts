@@ -35,10 +35,9 @@ describe('parseSessionLanguages', () => {
       spoken: [],
       translatedTo: []
     })
-    expect(parseSessionLanguages(['Spanish Translation available '])).toEqual({
-      spoken: [],
-      translatedTo: ['Spanish']
-    })
+    expect(
+      parseSessionLanguages(['English', 'Spanish Translation available '])
+    ).toEqual({ spoken: ['English'], translatedTo: ['Spanish'] })
     expect(parseSessionLanguages(['Translation available'])).toEqual({
       spoken: [],
       translatedTo: []
