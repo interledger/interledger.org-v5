@@ -50,7 +50,10 @@ const breadcrumbs = [
     <div class="content-column">
       <!-- Tablet keeps a narrow reading column; desktop uses the full width. -->
       <div class="mx-auto max-w-180 desktop:max-w-none">
-        <Breadcrumbs breadcrumbs={breadcrumbs}>
+        <Breadcrumbs
+          breadcrumbs={breadcrumbs}
+          class="gap-xl tablet:flex-col tablet:items-start tablet:gap-xl desktop:flex-row desktop:items-center desktop:gap-lg"
+        >
           <TranslationDisclaimer isVisible={isFallback} style="summit" />
         </Breadcrumbs>
         <article>
