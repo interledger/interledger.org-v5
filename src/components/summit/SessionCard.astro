@@ -41,7 +41,7 @@ const attrs = buildSessionCardUmamiAttrs(Astro.url.pathname, lang, href, title)
      link name; the arrow is decoration. -->
 <li
   class:list={[
-    'group relative m-0 flex flex-col gap-xl rounded-3xl border border-neutral-50 p-xl transition-colors duration-slow hover-hover:hover:border-periwinkle-100 hover-hover:hover:bg-ice-indigo-50 has-[a:focus-visible]:border-periwinkle-100 has-[a:focus-visible]:bg-ice-indigo-50 tablet:flex-row tablet:items-center tablet:gap-2xl desktop:gap-4xl',
+    'group relative m-0 flex flex-col gap-2xl rounded-3xl border border-neutral-50 p-xl transition-colors duration-slow hover-hover:hover:border-periwinkle-100 hover-hover:hover:bg-ice-indigo-50 has-[a:focus-visible]:border-periwinkle-100 has-[a:focus-visible]:bg-ice-indigo-50 tablet:flex-row tablet:items-center desktop:gap-4xl',
     speakerImage && 'tablet:rounded-l-[12.5rem]'
   ]}
 >
@@ -74,13 +74,13 @@ const attrs = buildSessionCardUmamiAttrs(Astro.url.pathname, lang, href, title)
          `main a` a body size, and only a class on the element itself beats it. -->
     <h2
       class:list={[
-        'mt-0 mb-xl text-h3 tablet:pr-4xl tablet:text-h3-md desktop:text-h3-lg',
+        'mt-0 mb-lg text-h3 tablet:pr-4xl tablet:text-h3-md desktop:mb-xl desktop:text-h3-lg',
         !speakerImage && 'pr-4xl'
       ]}
     >
       <a
         href={href}
-        class="text-h3 text-link underline decoration-current after:absolute after:inset-0 tablet:text-h3-md desktop:text-h3-lg hover-hover:group-hover:text-link-hover"
+        class="text-h3 text-link no-underline after:absolute after:inset-0 tablet:text-h3-md desktop:text-h3-lg hover-hover:group-hover:text-link-hover"
         {...attrs}
       >
         {title}
@@ -93,7 +93,7 @@ const attrs = buildSessionCardUmamiAttrs(Astro.url.pathname, lang, href, title)
       showRecording={Boolean(talk.recordingUrl)}
     />
     {(speakerNames.length > 0 || description) && <div
-      class="mt-xl flex flex-col gap-xl border-t border-neutral-50 pt-xl [&_p]:m-0 [&_p]:text-body-lg-standard [&_p]:text-neutral-100"
+      class="mt-lg flex flex-col gap-lg border-t border-neutral-50 pt-lg desktop:mt-xl desktop:gap-xl desktop:pt-xl [&_p]:m-0 [&_p]:text-body-lg-standard [&_p]:text-neutral-100"
     >
       {speakerNames.length > 0 && <p>
         {t(speakerNames.length === 1 ? 'summit.speaker' : 'summit.speakers')}:

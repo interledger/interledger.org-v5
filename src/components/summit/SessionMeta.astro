@@ -48,9 +48,7 @@ const hasContent = languages.spoken.length > 0 || Boolean(date) || showRecording
 {hasContent && <div
   class="flex flex-col gap-lg desktop:gap-xl [&_p]:text-h5 tablet:[&_p]:text-h5-md desktop:[&_p]:text-h5-lg"
 >
-  {(date || showRecording) && <p
-    class="m-0 flex flex-wrap items-center gap-x-xl gap-y-lg"
-  >
+  {(date || showRecording) && <p class="m-0 flex flex-wrap items-center gap-md">
     {date && <span class="flex items-center">
       <time datetime={talk.startsAt} class="text-neutral-900">{date}</time>
       {timeLabel && <span
@@ -59,7 +57,7 @@ const hasContent = languages.spoken.length > 0 || Boolean(date) || showRecording
         {timeLabel}
       </span>}
     </span>}
-    {showRecording && <Pill class="bg-ice-indigo-100">
+    {showRecording && <Pill class="bg-ice-indigo-100 border-1">
       {t('summit.recording_available')}
     </Pill>}
   </p>}
