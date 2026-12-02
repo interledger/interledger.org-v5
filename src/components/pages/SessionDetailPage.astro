@@ -48,56 +48,53 @@ const breadcrumbs = [
 <SummitPageLayout title={title}>
   <main class="px-content pt-page-offset pb-5xl desktop:pb-6xl">
     <div class="content-column">
-      <!-- Tablet keeps a narrow reading column; desktop uses the full width. -->
-      <div class="mx-auto max-w-180 desktop:max-w-none">
-        <Breadcrumbs
-          breadcrumbs={breadcrumbs}
-          class="gap-xl tablet:flex-col tablet:items-start tablet:gap-xl desktop:flex-row desktop:items-center desktop:gap-lg"
+      <Breadcrumbs
+        breadcrumbs={breadcrumbs}
+        class="gap-xl tablet:flex-col tablet:items-start tablet:gap-xl desktop:flex-row desktop:items-center desktop:gap-lg"
+      >
+        <TranslationDisclaimer isVisible={isFallback} style="summit" />
+      </Breadcrumbs>
+      <article>
+        <header class="mb-2xl desktop:mb-4xl">
+          <h1
+            class="mb-xl text-h2 text-neutral-900 tablet:text-h2-md desktop:mb-2xl desktop:text-h2-lg"
+          >
+            {title}
+          </h1>
+          <SessionMeta talk={entry} languages={languages} lang={lang} />
+        </header>
+        {(entry.recordingUrl || description) && <div
+          class="flex flex-col gap-3xl tablet:gap-4xl"
         >
-          <TranslationDisclaimer isVisible={isFallback} style="summit" />
-        </Breadcrumbs>
-        <article>
-          <header class="mb-2xl tablet:mb-3xl">
-            <h1
-              class="mb-xl text-h2 text-neutral-900 tablet:text-h2-md desktop:text-h2-lg"
-            >
-              {title}
-            </h1>
-            <SessionMeta talk={entry} languages={languages} lang={lang} />
-          </header>
-          {(entry.recordingUrl || description) && <div
-            class="flex flex-col gap-lg"
+          {entry.recordingUrl && <section
+            aria-label={t('summit.session_recording')}
           >
-            {entry.recordingUrl && <section
-              aria-label={t('summit.session_recording')}
-            >
-              <VideoEmbed url={entry.recordingUrl} title={title} />
-            </section>}
-            {description && <section
-              class="rounded-3xl bg-pistachio-100 p-xl [&_p]:text-h5 [&_p]:text-neutral-900 tablet:[&_p]:text-h5-md desktop:[&_p]:text-h5-lg [&_p:last-child]:mb-0"
-              aria-label={t('summit.session_description')}
-            >
-              <TextParagraphs text={description} />
-            </section>}
-          </div>}
-          {speakers.length > 0 && <section
-            class="mt-3xl border-t border-neutral-50 pt-3xl desktop:mt-4xl desktop:pt-4xl"
-            aria-labelledby="session-speakers"
-          >
-            <h2
-              id="session-speakers"
-              class="mb-2xl text-h3 text-neutral-900 tablet:text-h3-md desktop:text-h3-lg"
-            >
-              {t('summit.speakers')}
-            </h2>
-            <SpeakersList
-              speakers={speakers}
-              basePath={speakersBasePath}
-              headingLevel={3}
-            />
+            <VideoEmbed url={entry.recordingUrl} title={title} />
           </section>}
-        </article>
-      </div>
+          {description && <section
+            class="rounded-3xl bg-pistachio-100 p-xl [&_p]:text-h5 [&_p]:text-neutral-100 tablet:[&_p]:text-h5-md desktop:[&_p]:text-h5-lg [&_p:last-child]:mb-0"
+            aria-label={t('summit.session_description')}
+          >
+            <TextParagraphs text={description} />
+          </section>}
+        </div>}
+        {speakers.length > 0 && <section
+          class="mt-2xl border-t-2 border-neutral-50 pt-2xl tablet:mt-3xl tablet:pt-3xl desktop:mt-4xl desktop:pt-4xl"
+          aria-labelledby="session-speakers"
+        >
+          <h2
+            id="session-speakers"
+            class="mt-lg mb-xl text-h3 font-semibold text-neutral-900 tablet:mt-xl tablet:mb-2xl tablet:text-h3-md desktop:mt-2xl desktop:mb-3xl-tight desktop:text-h3-lg"
+          >
+            {t('summit.speakers')}
+          </h2>
+          <SpeakersList
+            speakers={speakers}
+            basePath={speakersBasePath}
+            headingLevel={3}
+          />
+        </section>}
+      </article>
     </div>
   </main>
 </SummitPageLayout>

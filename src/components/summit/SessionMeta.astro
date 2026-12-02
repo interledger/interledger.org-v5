@@ -46,7 +46,7 @@ const hasContent = languages.spoken.length > 0 || Boolean(date) || showRecording
 ---
 
 {hasContent && <div
-  class="flex flex-col gap-lg [&_p]:text-h5 tablet:[&_p]:text-h5-md desktop:[&_p]:text-h5-lg"
+  class="flex flex-col gap-lg desktop:gap-xl [&_p]:text-h5 tablet:[&_p]:text-h5-md desktop:[&_p]:text-h5-lg"
 >
   {(date || showRecording) && <p
     class="m-0 flex flex-wrap items-center gap-x-xl gap-y-lg"

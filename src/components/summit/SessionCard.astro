@@ -93,7 +93,7 @@ const attrs = buildSessionCardUmamiAttrs(Astro.url.pathname, lang, href, title)
       showRecording={Boolean(talk.recordingUrl)}
     />
     {(speakerNames.length > 0 || description) && <div
-      class="mt-xl flex flex-col gap-xl border-t border-neutral-50 pt-xl [&_p]:m-0 [&_p]:text-body-lg-standard [&_p]:text-neutral-900"
+      class="mt-xl flex flex-col gap-xl border-t border-neutral-50 pt-xl [&_p]:m-0 [&_p]:text-body-lg-standard [&_p]:text-neutral-100"
     >
       {speakerNames.length > 0 && <p>
         {t(speakerNames.length === 1 ? 'summit.speaker' : 'summit.speakers')}:
