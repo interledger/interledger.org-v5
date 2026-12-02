@@ -8,7 +8,6 @@ import {
   useTranslations,
   buildSessionCardUmamiAttrs,
   joinPagePath,
-  parseSessionLanguages,
   AVATAR_CDN_WIDTHS
 } from '@/utils'
 import SessionMeta from './SessionMeta.astro'
@@ -29,7 +28,6 @@ const href = joinPagePath(basePath, generateSlug(talk.title))
 const translation = getTranslation(talk, lang)
 const description = translation?.description ?? talk.description
 const title = translation?.title ?? talk.title
-const languages = parseSessionLanguages(talk.translations)
 const speakerNames = talk.speakers.map((speaker) => speaker.name)
 
 const attrs = buildSessionCardUmamiAttrs(Astro.url.pathname, lang, href, title)
@@ -88,7 +86,6 @@ const attrs = buildSessionCardUmamiAttrs(Astro.url.pathname, lang, href, title)
     </h2>
     <SessionMeta
       talk={talk}
-      languages={languages}
       lang={lang}
       showRecording={Boolean(talk.recordingUrl)}
     />

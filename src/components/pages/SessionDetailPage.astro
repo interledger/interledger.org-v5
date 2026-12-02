@@ -6,8 +6,7 @@ import {
   buildSummitYearBreadcrumbs,
   generateSlug,
   getSpeakers,
-  getTranslation,
-  parseSessionLanguages
+  getTranslation
 } from '@/utils'
 import type { Talk } from '@/types/summit'
 import SummitPageLayout from '@/layouts/SummitPageLayout.astro'
@@ -36,7 +35,6 @@ const speakersBasePath = joinPagePath(baseHref, year, 'speakers')
 const translation = getTranslation(entry, lang)
 const title = translation?.title ?? entry.title
 const description = translation?.description ?? entry.description
-const languages = parseSessionLanguages(entry.translations)
 
 const breadcrumbs = [
   ...buildSummitYearBreadcrumbs(year, lang, t),
@@ -61,7 +59,7 @@ const breadcrumbs = [
           >
             {title}
           </h1>
-          <SessionMeta talk={entry} languages={languages} lang={lang} />
+          <SessionMeta talk={entry} lang={lang} />
         </header>
         {(entry.recordingUrl || description) && <div
           class="flex flex-col gap-3xl tablet:gap-4xl"

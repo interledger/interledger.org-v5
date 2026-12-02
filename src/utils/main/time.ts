@@ -1,3 +1,4 @@
+import { capitalize } from '../shared/text'
 import { defaultLocale, type Locale } from './i18'
 
 const SUMMIT_DATE_LOCALES: Record<Locale, string> = {
@@ -7,10 +8,6 @@ const SUMMIT_DATE_LOCALES: Record<Locale, string> = {
 
 function summitDateLocale(lang: Locale): string {
   return SUMMIT_DATE_LOCALES[lang] ?? SUMMIT_DATE_LOCALES[defaultLocale]
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 const SESSION_DATE_PARTS: Intl.DateTimeFormatPartTypes[] = [

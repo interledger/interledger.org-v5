@@ -7,7 +7,8 @@ import {
   getTalks,
   summitBaseHref,
   generateSlug,
-  buildSummitListingBreadcrumbs
+  buildSummitListingBreadcrumbs,
+  AVATAR_CDN_WIDTHS
 } from '@/utils'
 import OptimizedImage from '@/components/shared/OptimizedImage.astro'
 import type { Speaker } from '@/types/summit'
@@ -86,6 +87,7 @@ const breadcrumbs = [
                 width={400}
                 height={400}
                 sizes="(min-width: 810px) 200px, 100vw"
+                widths={AVATAR_CDN_WIDTHS}
                 loading="eager"
                 fetchpriority="high"
                 pictureClass="block h-full w-full"

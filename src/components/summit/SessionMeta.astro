@@ -11,21 +11,21 @@ import {
   formatSessionDate,
   formatSessionTime,
   getDurationInMinutes,
-  translateSessionLanguage,
-  type SessionLanguages
+  parseSessionLanguages,
+  translateSessionLanguage
 } from '@/utils'
 import Pill from '@/components/shared/Pill.astro'
 
 interface Props {
   talk: Talk
-  languages: SessionLanguages
   lang: Locale
   /** Add the "Recording available" pill to the date row. */
   showRecording?: boolean
 }
 
-const { talk, languages, lang, showRecording = false } = Astro.props
+const { talk, lang, showRecording = false } = Astro.props
 const t = useTranslations(lang)
+const languages = parseSessionLanguages(talk.translations)
 const listFormat = new Intl.ListFormat(lang, { type: 'conjunction' })
 const formatLanguages = (languages: string[]) =>
   listFormat.format(

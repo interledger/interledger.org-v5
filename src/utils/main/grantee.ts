@@ -1,5 +1,6 @@
 import type { Locale } from './locales'
 import { foldSearchText } from '../shared/foldSearchText'
+import { capitalize } from '../shared/text'
 import {
   ensureAbsoluteUrl,
   getHostname,
@@ -117,10 +118,6 @@ function formatMonth(month: string, locale: Locale): string | null {
     year: 'numeric',
     timeZone: 'UTC'
   }).format(date)
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 export function formatStartMonth(startMonth: string, locale: Locale): string {

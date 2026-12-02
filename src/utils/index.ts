@@ -27,6 +27,7 @@ export {
 export { tryCatch, tryCatchAsync } from './shared/tryCatch'
 export { collectResults } from './shared/collectResults'
 export { foldSearchText } from './shared/foldSearchText'
+export { capitalize } from './shared/text'
 export { formatDocumentTitle } from './shared/documentTitle'
 export { twMerge } from './shared/twMerge'
 export { contentLangAttr } from './shared/contentLang'
@@ -392,8 +393,7 @@ export { resolveSummitHome, type SummitHomeResolution } from './main/summitHome'
 export { summitBaseHref, summitYearHref } from './main/summitRoutes'
 export {
   parseSessionLanguages,
-  translateSessionLanguage,
-  type SessionLanguages
+  translateSessionLanguage
 } from './main/sessionLanguages'
 
 // Main site: Images
