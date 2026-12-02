@@ -63,29 +63,29 @@ const breadcrumbs = [
           <!-- The photo sits full width below the name on mobile and to its
                right from tablet up. -->
           <header
-            class="flex flex-col gap-2xl tablet:flex-row tablet:items-center tablet:justify-between"
+            class="flex flex-col gap-2xl tablet:flex-row tablet:items-start tablet:justify-between desktop:gap-3xl"
           >
             <div class="min-w-0">
               <h1
-                class="mb-md text-h2 text-neutral-900 tablet:text-h2-md desktop:text-h2-lg"
+                class="mb-xl text-h2 text-neutral-900 tablet:mb-3xl-tight tablet:text-h2-md desktop:mb-xl desktop:text-h2-lg"
               >
                 {entry.name}
               </h1>
               {entry.tagLine && <p
-                class="m-0 text-h5 text-neutral-900 tablet:text-h5-md desktop:text-h5-lg"
+                class="m-0 text-h5 text-neutral-100 tablet:text-h5-md desktop:text-h5-lg"
               >
                 {entry.tagLine}
               </p>}
             </div>
             <div
-              class="aspect-square w-full shrink-0 overflow-hidden rounded-3xl bg-neutral-25 tablet:w-60 desktop:w-100"
+              class="aspect-square w-full shrink-0 overflow-hidden rounded-3xl bg-neutral-25 tablet:w-50"
             >
               <OptimizedImage
                 src={entry.profilePicture}
                 alt={t('summit.profile_image', { name: entry.name })}
                 width={400}
                 height={400}
-                sizes="(min-width: 1200px) 400px, (min-width: 810px) 240px, 100vw"
+                sizes="(min-width: 810px) 200px, 100vw"
                 loading="eager"
                 fetchpriority="high"
                 pictureClass="block h-full w-full"
@@ -94,13 +94,13 @@ const breadcrumbs = [
             </div>
           </header>
           {bio && <section
-            class="mt-3xl border-t border-neutral-50 pt-3xl desktop:mt-4xl desktop:pt-4xl [&_p]:text-h5 [&_p]:text-neutral-900 tablet:[&_p]:text-h5-md desktop:[&_p]:text-h5-lg [&_p:last-child]:mb-0"
+            class="mt-xl pt-xl tablet:pt-3xl tablet:mt-3xl tablet:border-t-2 border-neutral-50 pb-2xl tablet:pb-md desktop:mt-4xl desktop:pt-4xl desktop:pb-lg [&_p]:text-h5 [&_p]:text-neutral-900 tablet:[&_p]:text-h5-md desktop:[&_p]:text-h5-lg [&_p:last-child]:mb-0"
             aria-label={t('profile.biography')}
           >
             <TextParagraphs text={bio} />
           </section>}
           {sessions.length > 0 && <section
-            class="mt-3xl tablet:mt-5xl desktop:mt-6xl"
+            class="mt-xl tablet:mt-2xl desktop:mt-4xl"
             aria-label={t('summit.sessions')}
           >
             <ul class="m-0 flex list-none flex-col gap-3xl p-0">
