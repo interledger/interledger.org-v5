@@ -90,7 +90,6 @@ const attrs = buildSessionCardUmamiAttrs(Astro.url.pathname, lang, href, title)
       talk={talk}
       languages={languages}
       lang={lang}
-      dateFirst
       showRecording={Boolean(talk.recordingUrl)}
     />
     {(speakerNames.length > 0 || description) && <div
