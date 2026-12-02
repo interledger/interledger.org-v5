@@ -53,7 +53,10 @@ const breadcrumbs = [
     <div class="content-column">
       <!-- Same reading column as the session page. -->
       <div class="mx-auto max-w-180">
-        <Breadcrumbs breadcrumbs={breadcrumbs}>
+        <Breadcrumbs
+          breadcrumbs={breadcrumbs}
+          class="gap-xs tablet:flex-col tablet:items-start tablet:gap-lg"
+        >
           <TranslationDisclaimer isVisible={isFallback} style="summit" />
         </Breadcrumbs>
         <article>
