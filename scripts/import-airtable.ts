@@ -44,6 +44,7 @@ import {
 } from '../src/utils/main/airtableProfiles'
 import {
   findHiddenReportFields,
+  keepReportsOfPublishedGrants,
   linkReportsToGrantees,
   reportFieldIdsToFetch,
   toGrantReports
@@ -545,6 +546,20 @@ function reportName({ content }: ParsedGrantReport): string {
   return `${content.projectName} ${content.reportType} ${content.reportNumber} (ID: ${content.id})`
 }
 
+// Filters before the image download, so no image of a report on an
+// unpublished grant is stored in public/. The log is public, so it shows
+// counts only.
+function keepPublishedReports(
+  reports: ParsedGrantReport[],
+  publicGrantIds: ReadonlySet<string>
+): ParsedGrantReport[] {
+  const kept = keepReportsOfPublishedGrants(reports, publicGrantIds)
+  console.log(
+    `ℹ️  Live grant reports: ${kept.length} (${reports.length - kept.length} on grants not in the directory)`
+  )
+  return kept
+}
+
 // Every image of every report is tried, so one run lists all bad images.
 async function addReportImages(
   parsedReports: ParsedGrantReport[]
@@ -712,13 +727,18 @@ async function importAirtableData() {
   const directoryResult = await runSyncPart('Grantee directory', () =>
     fetchGranteeDirectory(meta, apiToken)
   )
-  const reportsResult = await runSyncPart('Grant reports', async () => {
-    return addReportImages(await fetchGrantReports(meta, apiToken))
-  })
   // A failed directory names no grant as public, so the warnings fall back
-  // to record IDs.
+  // to record IDs, and no report image is downloaded.
   const publicGrantIds = new Set(
     directoryResult instanceof Error ? [] : directoryResult.map(({ id }) => id)
+  )
+  const reportsResult = await runSyncPart('Grant reports', async () =>
+    addReportImages(
+      keepPublishedReports(
+        await fetchGrantReports(meta, apiToken),
+        publicGrantIds
+      )
+    )
   )
   // Without the directory there is no list of published grants to filter
   // the profiles by, so they are not fetched at all.

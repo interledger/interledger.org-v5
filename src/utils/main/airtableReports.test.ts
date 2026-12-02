@@ -14,6 +14,7 @@ import {
   REPORT_FIELDS,
   findHiddenReportFields,
   isLiveReport,
+  keepReportsOfPublishedGrants,
   linkReportsToGrantees,
   reportFieldIdsToFetch,
   toGrantReport,
@@ -512,6 +513,31 @@ describe('toGrantReports', () => {
       )
     ])
     expect(idsOf(result)).toEqual(['recB1', 'recB2', 'recA1', 'recA2'])
+  })
+})
+
+describe('keepReportsOfPublishedGrants', () => {
+  const OTHER_GRANT_ID = 'recUSF6jZiBVoqG02'
+  const reports = [
+    expectParsed(toGrantReport(liveReport({}, 'rec1'))),
+    expectParsed(
+      toGrantReport(
+        liveReport({ [F.grantRecord.id]: [OTHER_GRANT_ID] }, 'rec2')
+      )
+    ),
+    expectParsed(toGrantReport(liveReport({}, 'rec3')))
+  ]
+
+  it('keeps the reports of published grants, in order', () => {
+    expect(
+      keepReportsOfPublishedGrants(reports, new Set([GRANT_ID])).map(
+        ({ content }) => content.id
+      )
+    ).toEqual(['rec1', 'rec3'])
+  })
+
+  it('leaves out every report when no grant is published', () => {
+    expect(keepReportsOfPublishedGrants(reports, new Set())).toEqual([])
   })
 })
 

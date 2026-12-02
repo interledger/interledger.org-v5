@@ -323,6 +323,16 @@ export function toGrantReports(
   return values.sort(compareReports)
 }
 
+// Live in Published Reports does not mean the grant is in the directory, and a
+// grant left out of it is left out on purpose. Its report has no grantee among
+// the published profiles, so the sync leaves it out instead of failing on it.
+export function keepReportsOfPublishedGrants(
+  reports: readonly ParsedGrantReport[],
+  publishedGrantIds: ReadonlySet<string>
+): ParsedGrantReport[] {
+  return reports.filter(({ content }) => publishedGrantIds.has(content.grantId))
+}
+
 // The view decides what is public. A report field hidden there is a field
 // programs do not want on the site, but the site needs all of them, so the
 // sync stops and names it instead of writing reports without it.

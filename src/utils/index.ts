@@ -285,6 +285,7 @@ export {
   REPORT_FIELDS,
   findHiddenReportFields,
   isLiveReport,
+  keepReportsOfPublishedGrants,
   linkReportsToGrantees,
   reportFieldIdsToFetch,
   toGrantReport,

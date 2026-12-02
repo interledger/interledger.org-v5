@@ -51,8 +51,8 @@ export type GrantReportType = 'Interim Report' | 'Final Report'
 // The five long-text fields are Markdown: Airtable returns rich text that way.
 export interface GrantReport {
   id: string
-  // Projects record ID. It matches a record in grantee-data.json only when
-  // the grant is published in the directory.
+  // Projects record ID. It matches a record in grantee-data.json: the sync
+  // leaves out a report whose grant is not in the directory.
   grantId: string
   // The ID that Programs use for the grant, for example 20260504.
   projectId: string
