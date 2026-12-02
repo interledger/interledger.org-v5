@@ -27,7 +27,7 @@
 
 /* Centered content column used inside px-content. */
 @utility content-column {
-  @apply mx-auto w-full max-w-content min-w-[360px];
+  @apply mx-auto w-full max-w-content;
 }
 
 /*
