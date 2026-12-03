@@ -641,9 +641,12 @@ original's (`localizes`); blog filenames may differ only in the date prefix.
 
 - **Strapi** keeps the locales equal: `pathSlugLocaleSync.ts`
   (`cms/src/utils/`) moves the other locale on a rename and gives a new
-  translation the English slug. Its follow-up save sends `{ pathSlug }` alone,
-  so `registerDocumentValidation` skips checks of the whole entry for it
-  (`isLocaleSlugFollowUp`); the slug checks still run. The field stays
+  translation the English slug. Its follow-up save sends the slug and the
+  shared scalar fields the editor sent (`section`; without them Strapi's i18n
+  copies the old value back), so `registerDocumentValidation` skips checks of
+  the whole entry for it (`isLocaleSlugFollowUp`); the slug checks still run.
+  The flat-section export names a translation's file after the English
+  section, since Strapi copies a section change to it only after the export. The field stays
   `localized: true`. ADR-004's Enforcement section explains why.
 - **Repo edits** are checked by `src/schemas/translationSlugs.ts`, run by
   `src/contentTranslationSlugs.test.ts` and by `pnpm sync:mdx`, which refuses

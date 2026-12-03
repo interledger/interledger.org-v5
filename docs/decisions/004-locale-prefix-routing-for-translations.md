@@ -89,17 +89,22 @@ The current set up is the alternative.
 Strapi stored a `pathSlug` per locale and accepted any value in each, so the
 rule above held only by convention. An English rename left the Spanish entry
 on its old slug, and `/es/` typed into a slug built the page at `/es/es/…`.
-It is now enforced in four places:
+It is now enforced in three places:
 
 - **Strapi keeps every locale on one slug.** `pathSlugLocaleSync.ts` is a
   document-service middleware: a rename in either language moves the other,
   and a new translation starts on the English slug. The other locale is saved
   through the document service, after the save has passed its checks, so its
-  own checks and MDX lifecycles run. A slug taken in the other locale is
-  refused before anything is written.
+  own checks and MDX lifecycles run. That save carries the slug and the
+  shared fields the editor sent (`section`); without them Strapi's i18n would
+  copy the old section back. The slug is checked in the other locale, with
+  exactly what will be written there, before anything is written. A failure
+  later in a save, such as an MDX export error, rolls the database back but
+  can leave that save's files written, as for any save.
 - **The editor is told.** A notice under Save says the other language's page
-  moves too (`PathSlugChangeNotice.tsx`). A leading `/es/` is stripped as the
-  editor types and on save (`toCanonicalPathSlug`).
+  moves too (`PathSlugChangeNotice.tsx`). A leading `/es/` is stripped
+  (`toCanonicalPathSlug`) when the editor leaves the Path Slug field, and
+  again on save, which is the only place for the blog's `uid` field.
 - **Repo edits are checked.** `src/schemas/translationSlugs.ts` reports a
   translation whose `pathSlug` or filename differs from its English
   original's. `src/contentTranslationSlugs.test.ts` runs it over every
