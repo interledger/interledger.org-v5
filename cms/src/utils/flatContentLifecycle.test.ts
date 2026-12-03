@@ -147,6 +147,26 @@ describe('createFlatLocaleMdxLifecycle — slug rename', () => {
     ).toEqual([newName])
   })
 
+  // A Spanish save changes the shared section before Strapi copies it to the
+  // English row: it is still a move, for every locale.
+  it('moves every locale file when the section changes from Spanish', async () => {
+    const oldEn = seedFile('en', 'jane')
+    const oldEs = seedFile('es', 'jane')
+
+    await save('es', { section: 'summit' })
+
+    const newName = mdxSubpath('flat-section', {
+      pathSlug: 'jane',
+      section: 'summit'
+    })
+    const mdxIn = (locale: string) =>
+      fs.readdirSync(getBaseDir(locale)).filter((file) => file.endsWith('.mdx'))
+    expect(fs.existsSync(oldEn)).toBe(false)
+    expect(fs.existsSync(oldEs)).toBe(false)
+    expect(mdxIn('en')).toEqual([newName])
+    expect(mdxIn('es')).toEqual([newName])
+  })
+
   it('moves every locale file when the English slug changes', async () => {
     const oldEn = seedFile('en', 'jane')
     const oldEs = seedFile('es', 'jane')

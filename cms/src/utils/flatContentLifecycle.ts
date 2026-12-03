@@ -144,35 +144,41 @@ export function createFlatLocaleMdxLifecycle<
   }
 
   /**
-   * A translation with its English original's section. `section` is not
-   * localized, but Strapi copies a change to the other locale only after the
-   * save's own export has run, so reading the translation's row would name
-   * its file after the old section and leave a stray file behind.
+   * An entry with the document's section. `section` is not localized, but
+   * Strapi copies a change to the other locale only after the save's own
+   * export has run, so the other locale's row still holds the old section.
    */
-  function withEnglishSection(
+  function withSection(
     entry: T | null,
-    englishEntry: T | null
+    section: string | null | undefined
   ): T | null {
-    if (!entry || !englishEntry || englishEntry.section === undefined) {
-      return entry
-    }
-    return { ...entry, section: englishEntry.section }
+    if (!entry || section === undefined) return entry
+    return { ...entry, section }
   }
 
-  async function exportAllLocales(documentId: string): Promise<string[]> {
+  /**
+   * Write every locale's file. `section` is the document's section as the
+   * save that triggered this left it (see `withSection`); without it, the
+   * English entry's is used.
+   */
+  async function exportAllLocales(
+    documentId: string,
+    section?: string | null
+  ): Promise<string[]> {
     const filepaths: string[] = []
     const englishEntry = await fetchPublished(documentId, 'en')
     const englishSlug = englishEntry?.pathSlug
+    const sharedSection =
+      section !== undefined ? section : englishEntry?.section
 
     for (const locale of LOCALES) {
       try {
-        const entry =
+        const entry = withSection(
           locale === 'en'
             ? englishEntry
-            : withEnglishSection(
-                await fetchPublished(documentId, locale),
-                englishEntry
-              )
+            : await fetchPublished(documentId, locale),
+          sharedSection
+        )
         if (!entry) {
           console.log(`⏭️  No published ${locale} ${label} for ${documentId}`)
           continue
@@ -274,10 +280,12 @@ export function createFlatLocaleMdxLifecycle<
 
       const { oldPathSlug, oldSection = null } = event.state
 
-      // Re-fetch EN to get the current slug and section
+      // Re-fetch EN to get the current slug. The section comes from the saved
+      // row: it is shared, and a Spanish save changes it before Strapi copies
+      // it to the English row.
       const enEntry = await fetchPublished(result.documentId, defaultLang)
       const currentEnSlug = enEntry?.pathSlug
-      const currentSection = enEntry?.section ?? null
+      const currentSection = result.section ?? enEntry?.section ?? null
 
       const filenameChanged =
         Boolean(oldPathSlug) &&
@@ -295,7 +303,7 @@ export function createFlatLocaleMdxLifecycle<
       console.log(
         `📝 Updating ${label} MDX for all locales: ${result.pathSlug}`
       )
-      await exportAllLocales(result.documentId)
+      await exportAllLocales(result.documentId, currentSection)
       const ctx: SyncContext = {
         slug: result.pathSlug,
         action: 'update',
