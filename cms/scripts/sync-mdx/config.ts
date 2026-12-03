@@ -83,6 +83,12 @@ export interface ContentTypeConfig {
    */
   sectionScopedIdentity?: boolean
   /**
+   * True when filenames start with a per-locale date (`2025-01-02-my-post.mdx`,
+   * the blog), so a translation's name matches its original's after the date.
+   * See `src/schemas/translationSlugs.ts`.
+   */
+  datedFilenames?: boolean
+  /**
    * Builds the Strapi payload from an MDX file. Returns an Error on
    * frontmatter validation failure, missing Strapi upload, parser failure,
    * or transport failure. Callers narrow with `instanceof Error`.
@@ -378,6 +384,7 @@ export function buildContentTypes(
     'foundation-blog-posts': {
       dir: getContentPath(projectRoot, 'blog'),
       apiId: 'foundation-blog-posts',
+      datedFilenames: true,
       schema: foundationBlogFrontmatterSchema,
       buildPayload: async (mdx, strapi, _existing, dryRun) => {
         const uploadContext: StrapiUploadContext = {

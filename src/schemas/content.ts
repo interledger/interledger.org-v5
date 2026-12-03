@@ -32,12 +32,24 @@ const isPathSlugOrEmpty = (s: string) => s === '' || BARE_PATH_SLUG.test(s)
 const PATH_SLUG_FORMAT_MESSAGE =
   'pathSlug can only use lowercase letters, numbers and hyphens between slashes, like /about-us/'
 
+// Every locale shares the English pathSlug and the route adds /es/ itself
+// (ADR-004), so a slug starting with it serves the page at /es/es/…. The CMS
+// strips it on save (toCanonicalPathSlug); a file edited in the repo is
+// caught here. Kept local for the same reason as bareSlugSchema.
+const LOCALE_PREFIX = /^es(?:\/|$)/
+const hasNoLocalePrefix = (s: string) => !LOCALE_PREFIX.test(s)
+const LOCALE_PREFIX_MESSAGE =
+  "pathSlug can't start with /es/: every language uses the English pathSlug, and the Spanish page gets /es/ in front of it automatically"
+
 const pathSlugSchema = (required = true) =>
   required
     ? bareSlugSchema
         .refine((s) => s.length > 0, 'pathSlug is required')
         .refine(isPathSlugOrEmpty, PATH_SLUG_FORMAT_MESSAGE)
-    : bareSlugSchema.refine(isPathSlugOrEmpty, PATH_SLUG_FORMAT_MESSAGE)
+        .refine(hasNoLocalePrefix, LOCALE_PREFIX_MESSAGE)
+    : bareSlugSchema
+        .refine(isPathSlugOrEmpty, PATH_SLUG_FORMAT_MESSAGE)
+        .refine(hasNoLocalePrefix, LOCALE_PREFIX_MESSAGE)
 
 // The blog route is /blog/[id], one param, so a nested slug has no page and
 // Astro fails with "Missing parameter: id". The CMS rejects it on save too.

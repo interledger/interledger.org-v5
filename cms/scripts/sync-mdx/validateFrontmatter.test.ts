@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   validateFrontmatter,
   validateMdxFiles,
+  validateTranslations,
   ValidationError
 } from './validateFrontmatter'
 import type { ContentTypeConfig } from './config'
@@ -229,5 +230,55 @@ describe('validateMdxFiles', () => {
     expect(valid).toHaveLength(2)
     expect(invalid).toHaveLength(1)
     expect(invalid[0].locale).toBe('es')
+  })
+})
+
+describe('validateTranslations', () => {
+  const pages = { dir: '/content', apiId: 'pages' } as ContentTypeConfig
+  const english = (file: string, pathSlug: string) =>
+    createMdxFile({ file, filepath: `/content/${file}`, pathSlug })
+  const spanish = (file: string, pathSlug: string, localizes: string) =>
+    createMdxFile({
+      file,
+      filepath: `/content/${file}`,
+      pathSlug,
+      locale: 'es',
+      isLocalization: true,
+      localizes
+    })
+
+  it('accepts translations that match their originals', () => {
+    expect(
+      validateTranslations(pages, [
+        english('about-us.mdx', 'about-us'),
+        spanish('es/about-us.mdx', 'about-us', '/about-us/')
+      ])
+    ).toEqual([])
+  })
+
+  it('refuses a translation with its own slug, naming the file', () => {
+    const [error] = validateTranslations(pages, [
+      english('about-us.mdx', 'about-us'),
+      spanish('es/about-us.mdx', 'sobre-nosotros', '/about-us/')
+    ])
+
+    expect(error).toBeInstanceOf(ValidationError)
+    expect(error).toMatchObject({
+      filepath: '/content/es/about-us.mdx',
+      locale: 'es',
+      pathSlug: 'sobre-nosotros'
+    })
+    expect(error.errors[0]).toMatch(/^pathSlug \/sobre-nosotros\/ differs/)
+  })
+
+  it('lets a blog translation keep its own date', () => {
+    const blog = { ...pages, datedFilenames: true }
+    const files = [
+      english('2025-01-01-post.mdx', 'post'),
+      spanish('es/2025-01-02-post.mdx', 'post', '/post/')
+    ]
+
+    expect(validateTranslations(blog, files)).toEqual([])
+    expect(validateTranslations(pages, files)).toHaveLength(1)
   })
 })

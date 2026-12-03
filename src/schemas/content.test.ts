@@ -573,6 +573,29 @@ describe('pathSlug format', () => {
     )
   })
 
+  // The route adds /es/; a typed one would serve the page at /es/es/….
+  it.each(['/es/about-us/', 'es/about-us', '/es/'])(
+    'rejects the locale prefix in %j',
+    (pathSlug) => {
+      const result = foundationPageFrontmatterSchema.safeParse({
+        ...page,
+        pathSlug
+      })
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+        "pathSlug can't start with /es/: every language uses the English pathSlug, and the Spanish page gets /es/ in front of it automatically"
+      ])
+    }
+  )
+
+  it.each(['/espanol/', '/es-about/', '/grant/es/'])(
+    'accepts %j, which only looks like the prefix',
+    (pathSlug) => {
+      expect(
+        foundationPageFrontmatterSchema.safeParse({ ...page, pathSlug }).success
+      ).toBe(true)
+    }
+  )
+
   it('reports an empty pathSlug only as required', () => {
     const result = foundationPageFrontmatterSchema.safeParse({
       ...page,

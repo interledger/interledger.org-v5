@@ -9,7 +9,7 @@ import {
   syncUnmatchedLocales,
   deleteOrphanedEntries
 } from './syncOperations'
-import { validateMdxFiles } from './validateFrontmatter'
+import { validateMdxFiles, validateTranslations } from './validateFrontmatter'
 import { formatIdentity, identityForMdx, identityKey } from './entryIdentity'
 
 /**
@@ -64,7 +64,20 @@ export async function syncContentType(
   console.log(`\n📁 Syncing ${contentType}...`)
 
   const scanned = scanMDXFiles(contentType, ctx.contentTypes)
-  const { valid: validated, invalid } = validateMdxFiles(config, scanned)
+  const { valid: schemaValid, invalid: schemaInvalid } = validateMdxFiles(
+    config,
+    scanned
+  )
+  // A translation off its original's slug would rename the English entry
+  // (Strapi keeps every locale on one slug), so it is refused like any other
+  // invalid file: skipped, counted as an error, and no orphan is deleted.
+  const mismatched = validateTranslations(config, scanned).filter((err) =>
+    schemaValid.some((mdx) => mdx.filepath === err.filepath)
+  )
+  const validated = schemaValid.filter(
+    (mdx) => !mismatched.some((err) => err.filepath === mdx.filepath)
+  )
+  const invalid = [...schemaInvalid, ...mismatched]
 
   if (invalid.length > 0) {
     for (const err of invalid) {

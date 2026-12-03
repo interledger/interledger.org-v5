@@ -110,3 +110,42 @@ describe('sync with an invalid MDX file', () => {
     expect(entries.map((e) => e.pathSlug)).toEqual(['about-us'])
   })
 })
+
+// Strapi keeps every locale on one slug (INTORG-1394), so a translation
+// synced with another slug would rename its English entry.
+describe('sync with a translation off its original', () => {
+  function translation(pathSlug: string, localizes: string) {
+    return createMdxFile({
+      file: `es/${localizes}.mdx`,
+      filepath: `/content/pages/es/${localizes}.mdx`,
+      pathSlug,
+      locale: 'es',
+      isLocalization: true,
+      localizes,
+      frontmatter: { title: 'Sobre nosotros' }
+    })
+  }
+
+  it('refuses the translation and keeps every entry', async () => {
+    const { strapi, entries, ctx } = await syncedSite()
+    scanned.files = [
+      page('about-us', 'About'),
+      page('contact', 'Contact'),
+      translation('sobre-nosotros', 'about-us')
+    ]
+
+    const results = await syncContentType('pages', ctx, false)
+
+    expect(results.errors).toBe(1)
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'pathSlug /sobre-nosotros/ differs from /about-us/ in about-us.mdx'
+      )
+    )
+    expect(strapi.deleteEntry).not.toHaveBeenCalled()
+    expect(entries.map((e) => e.pathSlug).sort()).toEqual([
+      'about-us',
+      'contact'
+    ])
+  })
+})

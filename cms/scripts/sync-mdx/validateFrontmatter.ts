@@ -4,6 +4,7 @@
  * Validates MDX frontmatter against Zod schemas before syncing to Strapi.
  * Invalid files are filtered out during sync to prevent corrupting CMS data.
  */
+import { findTranslationMismatches } from '@site/schemas/translationSlugs'
 import type { ContentTypeConfig } from './config'
 import type { MDXFile } from './mdxTypes'
 
@@ -92,4 +93,41 @@ export function validateMdxFiles(
   }
 
   return { valid, invalid }
+}
+
+/**
+ * Translations whose pathSlug or filename differs from their English
+ * original's, or whose `localizes` names no English file (ADR-004,
+ * INTORG-1394). Strapi keeps every locale on one slug, so syncing such a file
+ * would rename the English entry to the translation's slug. Pass every
+ * scanned file, valid or not: an English file skipped for another problem is
+ * still the original its translations are compared with.
+ */
+export function validateTranslations(
+  config: ContentTypeConfig,
+  mdxFiles: MDXFile[]
+): ValidationError[] {
+  const byPath = new Map(mdxFiles.map((mdx) => [mdx.file, mdx]))
+  const mismatches = findTranslationMismatches(
+    mdxFiles.map((mdx) => ({
+      path: mdx.file,
+      locale: mdx.locale,
+      pathSlug: mdx.pathSlug,
+      localizes: mdx.localizes,
+      section: mdx.section
+    })),
+    { datedFilenames: config.datedFilenames }
+  )
+
+  return mismatches.flatMap((mismatch) => {
+    const mdx = byPath.get(mismatch.path)
+    if (!mdx) return []
+    return new ValidationError({
+      filepath: mdx.filepath,
+      pathSlug: mdx.pathSlug,
+      section: mdx.section,
+      locale: mdx.locale,
+      errors: [mismatch.message]
+    })
+  })
 }

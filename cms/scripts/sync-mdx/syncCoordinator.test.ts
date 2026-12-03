@@ -13,7 +13,8 @@ vi.mock('./validateFrontmatter', () => ({
   validateMdxFiles: vi.fn((_config: unknown, mdxFiles: unknown[]) => ({
     valid: mdxFiles,
     invalid: []
-  }))
+  })),
+  validateTranslations: vi.fn(() => [])
 }))
 
 vi.mock('./localeMatch', () => ({
