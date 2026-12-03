@@ -98,9 +98,11 @@ It is now enforced in three places:
   own checks and MDX lifecycles run. That save carries the slug and the
   shared fields the editor sent (`section`); without them Strapi's i18n would
   copy the old section back. The slug is checked in the other locale, with
-  exactly what will be written there, before anything is written. A failure
-  later in a save, such as an MDX export error, rolls the database back but
-  can leave that save's files written, as for any save.
+  exactly what will be written there, before anything is written. As for any save,
+  an error that escapes a lifecycle hook later on rolls the database back but
+  can leave the files that save already wrote. The flat-content exporter
+  (FAQ, profile, report) does not throw: it logs a failed locale write, so the
+  save commits with that locale's file missing or stale.
 - **The editor is told.** A notice under Save says the other language's page
   moves too (`PathSlugChangeNotice.tsx`). A leading `/es/` is stripped
   (`toCanonicalPathSlug`) when the editor leaves the Path Slug field, and
