@@ -1276,10 +1276,10 @@ async function configureFieldLabels(strapi: StrapiInstance) {
   // The podcast page's slug is fixed, so its hint skips the format note.
   const PATH_SLUG_FORMAT_NOTE =
     'Path of the page, starting and ending with a slash: lowercase letters, numbers and hyphens only. Missing slashes, capitals, spaces and underscores are fixed when you save.'
-  // Spanish pages are served at /es/<english path slug> (ADR-004), so a
-  // translated slug breaks every /es/ link that follows that rule.
+  // Spanish pages are served at /es/<english path slug> (ADR-004), so every
+  // language shares one slug: pathSlugLocaleSync.ts moves the others along.
   const SPANISH_PATH_SLUG_NOTE =
-    'On the Spanish entry, use exactly the same path slug as the English one. Don’t translate it and don’t add /es/: that is added automatically.'
+    'Shared by both languages: changing it on one changes the other, and both pages move to the new address. Don’t add /es/: that is added automatically.'
   // `section` is not localized in the FAQ, Report and Profile schemas.
   const SECTION_DESCRIPTION =
     'Site section for routing and breadcrumbs. Use foundation for a page at the site root or under a full pathSlug; summit or hackathon for a page under that microsite prefix. Shared by both languages: changing it on one changes the other.'

@@ -2,7 +2,11 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { pathSlugOnBlur, visiblePathSlugError } from '@/utils'
-import { PATH_SLUG_CUSTOM_FIELD } from './pathSlugField'
+import {
+  changedPathSlug,
+  PATH_SLUG_CUSTOM_FIELD,
+  pathSlugChangeNotice
+} from './pathSlugField'
 
 const API_DIR = path.join(__dirname, '..', 'api')
 
@@ -115,6 +119,41 @@ describe('visiblePathSlugError', () => {
     expect(visiblePathSlugError('/about-us/', undefined, true)).toBeUndefined()
     expect(visiblePathSlugError(null, 'This value is required', true)).toBe(
       'This value is required'
+    )
+  })
+})
+
+describe('changedPathSlug', () => {
+  it('returns the new slug once the editor changed it', () => {
+    expect(changedPathSlug('/a/', '/b/')).toBe('/b/')
+  })
+
+  it.each([
+    ['/a/', '/a/'],
+    // The same slug in another stored form: nothing moves.
+    ['a', '/a/'],
+    // No saved slug yet: a new entry or locale has no page to move.
+    ['', '/a/'],
+    [null, '/a/'],
+    [undefined, '/a/'],
+    // Cleared mid-edit: `required` speaks, not this notice.
+    ['/a/', ''],
+    ['/a/', null]
+  ])('is null for %j then %j', (saved, current) => {
+    expect(changedPathSlug(saved, current)).toBeNull()
+  })
+})
+
+describe('pathSlugChangeNotice', () => {
+  it('names the language that moves with this one', () => {
+    expect(pathSlugChangeNotice(['en'], '/b/')).toBe(
+      'Saving also changes the English path slug to /b/. Every language shares one path slug, so all versions of this page move to the new address.'
+    )
+  })
+
+  it('names every other language', () => {
+    expect(pathSlugChangeNotice(['en', 'es'], '/b/')).toMatch(
+      /^Saving also changes the English and Spanish path slug/
     )
   })
 })

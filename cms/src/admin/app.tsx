@@ -20,6 +20,7 @@ import { NOTICES_ROUTE_ID, decideAdminRouteWrap } from '../utils/adminRoutes'
 import { resolveWebsiteLink } from '../utils/websiteLink'
 import { AdminNoticesLayout } from './notices/AdminNoticesLayout'
 import { DraftCheckbox } from './DraftCheckbox'
+import { PathSlugChangeNotice } from './PathSlugChangeNotice'
 import {
   DISABLED_ROW_CSS,
   INJECT_COLUMN_IN_TABLE_HOOK,
@@ -328,6 +329,13 @@ export default {
       .injectComponent('editView', 'right-links', {
         name: 'draft-checkbox',
         Component: DraftCheckbox
+      })
+    // Below it: a changed path slug moves every language's page (ADR-004).
+    strapiApp
+      ?.getPlugin('content-manager')
+      .injectComponent('editView', 'right-links', {
+        name: 'path-slug-change-notice',
+        Component: PathSlugChangeNotice
       })
 
     // TEMP UI Fix: inject styles until Strapi supports proper theming

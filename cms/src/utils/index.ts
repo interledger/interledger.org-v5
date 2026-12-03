@@ -139,7 +139,12 @@ export {
   type FieldError
 } from './contentValidation'
 export { relatedArticleSlugError } from './relatedArticleSlug'
-export { pathSlugOnBlur, visiblePathSlugError } from './pathSlugField'
+export {
+  changedPathSlug,
+  pathSlugChangeNotice,
+  pathSlugOnBlur,
+  visiblePathSlugError
+} from './pathSlugField'
 
 // Section-relative pathSlug uniqueness (cross-section content types)
 export {
