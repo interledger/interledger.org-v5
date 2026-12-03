@@ -51,7 +51,8 @@ describe('pathSlugOnBlur', () => {
     ['about-us', '/about-us/'],
     ['/Grant/On_Campus', '/grant/on-campus/'],
     ['  ', ''],
-    ['pdf page?', '/pdf-page?/']
+    ['pdf page?', '/pdf-page?/'],
+    ['/es/about-us/', '/about-us/']
   ])('corrects %j to %j', (value, corrected) => {
     expect(pathSlugOnBlur(value)).toBe(corrected)
   })

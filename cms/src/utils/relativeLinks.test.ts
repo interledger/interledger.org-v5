@@ -191,6 +191,28 @@ describe('toCanonicalPathSlug', () => {
     )
   })
 
+  // Every locale shares the English slug and the route adds /es/ (ADR-004):
+  // a typed one would serve the page at /es/es/about-us/.
+  it.each([
+    ['/es/about-us/', '/about-us/'],
+    ['es/about-us', '/about-us/'],
+    ['/ES/About Us/', '/about-us/'],
+    ['/es/es/grant/education/', '/grant/education/'],
+    ['/es//about-us/', '/about-us/'],
+    // Only a leading locale is the route's: one further in is the page's.
+    ['/grant/es/', '/grant/es/'],
+    ['/espanol/', '/espanol/'],
+    ['/es-about/', '/es-about/']
+  ])('strips the locale from %j', (input, expected) => {
+    expect(toCanonicalPathSlug(input)).toBe(expected)
+  })
+
+  // Nothing but the locale: no page path to keep, so it stays for
+  // pathSlugFormatError to name.
+  it.each(['/es/', 'es', '/es/es/'])('leaves %j as typed', (value) => {
+    expect(toCanonicalPathSlug(value)).toBe(value)
+  })
+
   it('returns a valid slug unchanged', () => {
     const slug = '/grant/education/on-campus/'
     expect(toCanonicalPathSlug(toCanonicalPathSlug(slug))).toBe(slug)
@@ -213,6 +235,8 @@ describe('correct, then check', () => {
     'pdf page? 122%21_13&13ne#ads!',
     '/a/b/',
     '/',
+    '/es/',
+    '/es/about-us/',
     'https://example.com/about-us/'
   ])('gives %j the same verdict as the raw input', (typed) => {
     const stored = toCanonicalPathSlug(typed)
@@ -288,6 +312,19 @@ describe('pathSlugFormatError', () => {
       )
     }
   )
+
+  it.each(['/es/', 'es', '/ES/', '/es/es/'])(
+    'asks for the English path instead of only the locale in %j',
+    (value) => {
+      expect(pathSlugFormatError(value)).toBe(
+        "Path Slug can't be only /es/. Enter the English page's path, like /title-of-the-page/: the Spanish page gets /es/ in front of it automatically."
+      )
+    }
+  )
+
+  it('accepts a slug with the locale in front, once corrected', () => {
+    expect(pathSlugFormatError('/es/about-us/')).toBeUndefined()
+  })
 
   it.each(['/', '-', '_', '/-/', '//'])('asks for a word in %j', (value) => {
     expect(pathSlugFormatError(value)).toBe(

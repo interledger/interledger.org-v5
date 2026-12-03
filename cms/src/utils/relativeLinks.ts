@@ -1,3 +1,5 @@
+import { LOCALES, defaultLang } from './locales'
+
 /** Editors copy links from whichever environment they are working on. */
 export const SITE_HOSTS = [
   'interledger.org',
@@ -479,20 +481,46 @@ function isLink(value: string): boolean {
 
 /**
  * The stored form of a pathSlug, with the mistakes that have one obvious fix
- * corrected: `About Us`, `about%20us` and `/about_us//` all become
- * `/about-us/`. Anything else stays as typed (trimmed), for
+ * corrected: `About Us`, `about%20us`, `/about_us//` and `/es/about-us/`
+ * all become `/about-us/`. Anything else stays as typed (trimmed), for
  * {@link pathSlugFormatError} to name: characters with no obvious fix
- * (`?`, `%`, `.`), a link, and a value with no word to keep (`/`, `_`).
+ * (`?`, `%`, `.`), a link, and a value with no word to keep (`/`, `_`)
+ * or no page path after the locale (`/es/`).
  * A blank value becomes empty, for the `required` validator to report.
  */
 export function toCanonicalPathSlug(value: string): string {
   const typed = value.trim()
   if (isLink(typed)) return typed
-  const segments = decodePercentEscapes(typed)
-    .split('/')
-    .map(toCanonicalSegment)
-    .filter(Boolean)
+  const segments = withoutLocalePrefix(
+    decodePercentEscapes(typed)
+      .split('/')
+      .map(toCanonicalSegment)
+      .filter(Boolean)
+  )
   return segments.length > 0 ? `/${segments.join('/')}/` : typed
+}
+
+/** The locale folders the route adds in front of a slug: `es`. */
+const LOCALE_PREFIXES: readonly string[] = LOCALES.filter(
+  (locale) => locale !== defaultLang
+)
+
+/**
+ * The segments without a leading locale (`es/about-us` → `about-us`). Every
+ * locale shares the English slug and the route adds `/es/` itself (ADR-004),
+ * so a typed one would serve the page at `/es/es/about-us/`.
+ */
+function withoutLocalePrefix(segments: string[]): string[] {
+  const firstKept = segments.findIndex(
+    (segment) => !LOCALE_PREFIXES.includes(segment)
+  )
+  return firstKept === -1 ? [] : segments.slice(firstKept)
+}
+
+/** A slug of nothing but locale folders (`/es/`, `ES`): no page path to keep. */
+function isOnlyLocalePrefix(slug: string): boolean {
+  const segments = slug.split('/').map(toCanonicalSegment).filter(Boolean)
+  return segments.length > 0 && withoutLocalePrefix(segments).length === 0
 }
 
 /**
@@ -528,6 +556,7 @@ const PATH_SLUG_FORMAT_MESSAGES = {
   link: `Path Slug is a path, not a link. Enter only the end of the page's address, ${PATH_SLUG_EXAMPLE}. Leave out the site, /es/, and a section such as /blog/ or /grant/.`,
   query: `Path Slug can't hold a query or fragment. Enter only the path, without ? or # and what follows, ${PATH_SLUG_EXAMPLE}.`,
   noWord: `Path Slug needs at least one word between the slashes, ${PATH_SLUG_EXAMPLE}.`,
+  localeOnly: `Path Slug can't be only /es/. Enter the English page's path, ${PATH_SLUG_EXAMPLE}: the Spanish page gets /es/ in front of it automatically.`,
   required: `Path Slug is required. Enter the page's path, ${PATH_SLUG_EXAMPLE}.`,
   oneSegment: `A blog post's Path Slug can't have a slash inside it, like /my-post/. The post's address is always /blog/ followed by it.`,
   characters: `Path Slug can only use lowercase letters, numbers and hyphens between slashes, ${PATH_SLUG_EXAMPLE}. Remove: `
@@ -571,6 +600,7 @@ export function pathSlugFormatError(
   if (!typed) return undefined
   if (isLink(typed)) return PATH_SLUG_FORMAT_MESSAGES.link
   const slug = toCanonicalPathSlug(typed)
+  if (isOnlyLocalePrefix(slug)) return PATH_SLUG_FORMAT_MESSAGES.localeOnly
   if (PATH_SLUG.test(slug)) {
     const nested = slug.slice(1, -1).includes('/')
     return singleSegment && nested
