@@ -29,9 +29,11 @@ function readCollection(collection: string): TranslationFile[] {
     .filter((file) => file.endsWith('.mdx') || file.endsWith('.md'))
     .map((file) => {
       const { data } = matter(readFileSync(path.join(dir, file), 'utf8'))
-      const inFolder = file.startsWith(`${TRANSLATION_FOLDER}/`)
+      // readdirSync gives `es\about-us.mdx` on Windows.
+      const posixPath = file.split(path.sep).join('/')
+      const inFolder = posixPath.startsWith(`${TRANSLATION_FOLDER}/`)
       return {
-        path: file.split(path.sep).join('/'),
+        path: posixPath,
         locale:
           optionalString(data.locale) ?? (inFolder ? TRANSLATION_FOLDER : 'en'),
         pathSlug: optionalString(data.pathSlug) ?? '',
