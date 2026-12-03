@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { pathSlugOnBlur, visiblePathSlugError } from '@/utils'
 import {
-  changedPathSlug,
+  isPathSlugChanged,
   PATH_SLUG_CUSTOM_FIELD,
   pathSlugChangeNotice
 } from './pathSlugField'
@@ -123,15 +123,17 @@ describe('visiblePathSlugError', () => {
   })
 })
 
-describe('changedPathSlug', () => {
-  it('returns the new slug once the editor changed it', () => {
-    expect(changedPathSlug('/a/', '/b/')).toBe('/b/')
+describe('isPathSlugChanged', () => {
+  it('is true once the editor changed the slug', () => {
+    expect(isPathSlugChanged('/a/', '/b/')).toBe(true)
   })
 
   it.each([
     ['/a/', '/a/'],
-    // The same slug in another stored form: nothing moves.
+    // What save would store is the same slug: nothing moves.
     ['a', '/a/'],
+    ['/about-us/', '/About-Us/'],
+    ['/about-us/', '/es/about-us/'],
     // No saved slug yet: a new entry or locale has no page to move.
     ['', '/a/'],
     [null, '/a/'],
@@ -139,21 +141,21 @@ describe('changedPathSlug', () => {
     // Cleared mid-edit: `required` speaks, not this notice.
     ['/a/', ''],
     ['/a/', null]
-  ])('is null for %j then %j', (saved, current) => {
-    expect(changedPathSlug(saved, current)).toBeNull()
+  ])('is false for %j then %j', (saved, current) => {
+    expect(isPathSlugChanged(saved, current)).toBe(false)
   })
 })
 
 describe('pathSlugChangeNotice', () => {
   it('names the language that moves with this one', () => {
-    expect(pathSlugChangeNotice(['en'], '/b/')).toBe(
-      'Saving also changes the English path slug to /b/. Every language shares one path slug, so all versions of this page move to the new address.'
+    expect(pathSlugChangeNotice(['en'])).toBe(
+      'Saving also changes the English path slug. Every language shares one path slug, so all versions of this page move to the new address.'
     )
   })
 
   it('names every other language', () => {
-    expect(pathSlugChangeNotice(['en', 'es'], '/b/')).toMatch(
-      /^Saving also changes the English and Spanish path slug/
+    expect(pathSlugChangeNotice(['en', 'es'])).toMatch(
+      /^Saving also changes the English and Spanish path slug\./
     )
   })
 })

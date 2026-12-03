@@ -6,7 +6,7 @@ import {
 } from '@strapi/strapi/admin'
 import { Box, Typography } from '@strapi/design-system'
 import { defaultLang } from '../utils/locales'
-import { changedPathSlug, pathSlugChangeNotice } from '../utils/pathSlugField'
+import { isPathSlugChanged, pathSlugChangeNotice } from '../utils/pathSlugField'
 
 const PATH_SLUG_FIELD = 'pathSlug'
 const GAP_BELOW_ACTIONS = '10px'
@@ -31,7 +31,7 @@ export function PathSlugChangeNotice() {
     (state) => PATH_SLUG_FIELD in state.values
   )
   const changed = useForm('PathSlugChangeNotice', (state) =>
-    changedPathSlug(
+    isPathSlugChanged(
       state.initialValues[PATH_SLUG_FIELD],
       state.values[PATH_SLUG_FIELD]
     )
@@ -40,13 +40,13 @@ export function PathSlugChangeNotice() {
 
   return (
     <Box role="status" width="100%" style={{ marginTop: GAP_BELOW_ACTIONS }}>
-      {changed ? <OtherLocalesNotice slug={changed} /> : null}
+      {changed ? <OtherLocalesNotice /> : null}
     </Box>
   )
 }
 
 /** Mounted only once the slug changed, so it fetches the locales only then. */
-function OtherLocalesNotice({ slug }: { slug: string }) {
+function OtherLocalesNotice() {
   const { model, collectionType, id } = unstable_useContentManagerContext()
   const [{ query }] = useQueryParams<LocaleQuery>()
   const locale = query.plugins?.i18n?.locale ?? defaultLang
@@ -63,7 +63,7 @@ function OtherLocalesNotice({ slug }: { slug: string }) {
   return (
     <Box background="warning100" borderColor="warning200" hasRadius padding={3}>
       <Typography variant="pi" textColor="neutral800" tag="p">
-        {pathSlugChangeNotice(otherLocales, slug)}
+        {pathSlugChangeNotice(otherLocales)}
       </Typography>
     </Box>
   )

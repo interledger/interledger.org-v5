@@ -47,28 +47,24 @@ export function visiblePathSlugError(
 }
 
 /**
- * The slug the editor changed the field to, or null when it still holds the
- * saved one. A field that had no saved slug (a new entry or locale) is not a
- * change: there is no page to move yet.
+ * Whether the editor changed the slug from the saved one, judged by what save
+ * would store: `/About-Us/` or `/es/about-us/` for a saved `/about-us/` moves
+ * nothing. A field with no saved slug (a new entry or locale) has no page to
+ * move yet, and a blank one is `required`'s to report.
  */
-export function changedPathSlug(
-  saved: unknown,
-  current: unknown
-): string | null {
-  if (typeof saved !== 'string' || saved.trim() === '') return null
-  if (typeof current !== 'string' || current.trim() === '') return null
-  return isSameSlug(saved, current) ? null : current
+export function isPathSlugChanged(saved: unknown, current: unknown): boolean {
+  if (typeof saved !== 'string' || saved.trim() === '') return false
+  if (typeof current !== 'string' || current.trim() === '') return false
+  return !isSameSlug(toCanonicalPathSlug(saved), toCanonicalPathSlug(current))
 }
 
 /**
  * The notice under Save while the slug differs from the saved one. Every
  * locale shares the slug (ADR-004), so the save moves the other locales'
- * pages too.
+ * pages too. It names no slug: the notice is a live region, and a slug in it
+ * would be announced again on every keystroke.
  */
-export function pathSlugChangeNotice(
-  otherLocales: readonly string[],
-  slug: string
-): string {
+export function pathSlugChangeNotice(otherLocales: readonly string[]): string {
   const others = otherLocales.map(localeName).join(' and ')
-  return `Saving also changes the ${others} path slug to ${slug}. Every language shares one path slug, so all versions of this page move to the new address.`
+  return `Saving also changes the ${others} path slug. Every language shares one path slug, so all versions of this page move to the new address.`
 }

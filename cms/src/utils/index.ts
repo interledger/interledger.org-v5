@@ -140,7 +140,7 @@ export {
 } from './contentValidation'
 export { relatedArticleSlugError } from './relatedArticleSlug'
 export {
-  changedPathSlug,
+  isPathSlugChanged,
   pathSlugChangeNotice,
   pathSlugOnBlur,
   visiblePathSlugError
