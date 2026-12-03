@@ -92,6 +92,26 @@ describe('scanMDXFiles', () => {
     expect(files[0].localizes).toBe('about')
   })
 
+  // The translation check and locale matching read it as a slug; anything
+  // else is the schema's to report, not a crash.
+  it.each(['localizes: 42', 'localizes: [about]', "localizes: ''"])(
+    'reads %s as no localizes',
+    (line) => {
+      const base = path.join(tempDir, 'foundation-pages')
+      const filePath = path.join(base, 'es', 'sobre.mdx')
+      fs.mkdirSync(path.dirname(filePath), { recursive: true })
+      fs.writeFileSync(
+        filePath,
+        `---\npathSlug: 'sobre'\nlocale: 'es'\n${line}\n---\n`
+      )
+
+      const files = scanMDXFiles('foundation-pages', makeContentTypes(base))
+
+      expect(files[0].localizes).toBeNull()
+      expect(files[0].frontmatter.localizes).not.toBeUndefined()
+    }
+  )
+
   it('finds Spanish file inside the collection-level locale dir for a nested slug', () => {
     const base = path.join(tempDir, 'foundation-pages')
     writeMdx(path.join(base, 'es', 'grants', 'grant-for-web-es.mdx'), {

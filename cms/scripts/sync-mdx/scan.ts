@@ -93,7 +93,11 @@ export function scanMDXFiles(
       pathSlug = pathSlugFallbackFromRelativePath(rel)
     }
 
-    const localizesValue = (frontmatter.localizes as string) || null
+    // Anything but a non-empty string is the schema's to report.
+    const localizesValue =
+      typeof frontmatter.localizes === 'string' && frontmatter.localizes
+        ? frontmatter.localizes
+        : null
     const section =
       typeof frontmatter.section === 'string' ? frontmatter.section : null
 
