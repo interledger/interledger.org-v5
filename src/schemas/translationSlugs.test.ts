@@ -107,25 +107,44 @@ describe('findTranslationMismatches', () => {
   })
 
   describe('section-relative slugs', () => {
+    const rules = { sectionScoped: true }
+
     it('pairs a translation with the original in its own section', () => {
       expect(
-        findTranslationMismatches([
-          en('faq.mdx', '/faq/', 'foundation'),
-          en('summit-faq.mdx', '/faq/', 'summit'),
-          es('es/summit-faq.mdx', '/faq/', '/faq/', 'summit')
-        ])
+        findTranslationMismatches(
+          [
+            en('faq.mdx', '/faq/', 'foundation'),
+            en('summit-faq.mdx', '/faq/', 'summit'),
+            es('es/summit-faq.mdx', '/faq/', '/faq/', 'summit')
+          ],
+          rules
+        )
       ).toEqual([])
     })
 
     it('names the section when no original is in it', () => {
-      const [mismatch] = findTranslationMismatches([
-        en('faq.mdx', '/faq/', 'foundation'),
-        es('es/summit-faq.mdx', '/faq/', '/faq/', 'summit')
-      ])
+      const [mismatch] = findTranslationMismatches(
+        [
+          en('faq.mdx', '/faq/', 'foundation'),
+          es('es/summit-faq.mdx', '/faq/', '/faq/', 'summit')
+        ],
+        rules
+      )
       expect(mismatch.message).toBe(
         'localizes /faq/, but no English file in section summit has that pathSlug.'
       )
     })
+  })
+
+  // Like the sync, a collection whose slugs aren't section-relative ignores
+  // a stray `section` on one side.
+  it('ignores section outside a section-scoped collection', () => {
+    expect(
+      findTranslationMismatches([
+        en('page.mdx', '/page/', 'summit'),
+        es('es/page.mdx', '/page/', '/page/')
+      ])
+    ).toEqual([])
   })
 
   describe('dated filenames', () => {

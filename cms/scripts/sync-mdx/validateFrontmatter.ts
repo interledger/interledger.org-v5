@@ -116,7 +116,10 @@ export function validateTranslations(
       localizes: mdx.localizes,
       section: mdx.section
     })),
-    { datedFilenames: config.datedFilenames }
+    {
+      datedFilenames: config.datedFilenames,
+      sectionScoped: config.sectionScopedIdentity
+    }
   )
 
   return mismatches.flatMap((mismatch) => {

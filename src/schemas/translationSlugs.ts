@@ -29,6 +29,12 @@ export interface TranslationFile {
 
 export interface TranslationRules {
   /**
+   * The pathSlug is relative to the `section` (faqs, profiles, reports), so
+   * an original is found by section and slug. Matches the sync's
+   * `sectionScopedIdentity`.
+   */
+  sectionScoped?: boolean
+  /**
    * Filenames start with a per-locale date (`2025-01-02-my-post.mdx`, the
    * blog). The date may differ between languages, so only the rest of the
    * name has to match.
@@ -52,8 +58,13 @@ function bareSlug(slug: string): string {
   return slug.trim().replace(/^\/+|\/+$/g, '')
 }
 
-function originalKey(slug: string, section?: string | null): string {
-  return `${section ?? ''}:${bareSlug(slug)}`
+function originalKey(
+  slug: string,
+  section: string | null | undefined,
+  rules: TranslationRules
+): string {
+  const scope = rules.sectionScoped ? (section ?? '') : ''
+  return `${scope}:${bareSlug(slug)}`
 }
 
 /** `es/tech/overview.mdx` → `tech/overview.mdx`: the English name it needs. */
@@ -83,7 +94,7 @@ export function findTranslationMismatches(
   const originals = new Map<string, TranslationFile>()
   for (const file of files) {
     if (file.locale !== DEFAULT_LOCALE) continue
-    originals.set(originalKey(file.pathSlug, file.section), file)
+    originals.set(originalKey(file.pathSlug, file.section, rules), file)
   }
 
   const mismatches: TranslationMismatch[] = []
@@ -101,9 +112,10 @@ function compareWithOriginal(
   rules: TranslationRules
 ): TranslationMismatch | undefined {
   const localizes = file.localizes ?? ''
-  const original = originals.get(originalKey(localizes, file.section))
+  const original = originals.get(originalKey(localizes, file.section, rules))
   if (!original) {
-    const where = file.section ? ` in section ${file.section}` : ''
+    const where =
+      rules.sectionScoped && file.section ? ` in section ${file.section}` : ''
     return {
       path: file.path,
       kind: 'missing-original',

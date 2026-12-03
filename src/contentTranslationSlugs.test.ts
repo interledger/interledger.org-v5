@@ -16,6 +16,8 @@ const TRANSLATION_FOLDER = 'es'
 // The blog names files `<date>-<slug>.mdx`, and each language keeps its own
 // date (INTORG-1392).
 const DATED_COLLECTIONS = new Set(['foundation-blog-posts'])
+// pathSlug is relative to `section` here: `sectionScopedIdentity` in the sync.
+const SECTION_SCOPED_COLLECTIONS = new Set(['faqs', 'profiles', 'reports'])
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined
@@ -24,7 +26,7 @@ function optionalString(value: unknown): string | undefined {
 function readCollection(collection: string): TranslationFile[] {
   const dir = path.join(CONTENT_DIR, collection)
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith('.mdx'))
+    .filter((file) => file.endsWith('.mdx') || file.endsWith('.md'))
     .map((file) => {
       const { data } = matter(readFileSync(path.join(dir, file), 'utf8'))
       const inFolder = file.startsWith(`${TRANSLATION_FOLDER}/`)
@@ -57,7 +59,8 @@ describe('translated content', () => {
       expect(files.some((file) => file.locale !== 'en')).toBe(true)
 
       const mismatches = findTranslationMismatches(files, {
-        datedFilenames: DATED_COLLECTIONS.has(collection)
+        datedFilenames: DATED_COLLECTIONS.has(collection),
+        sectionScoped: SECTION_SCOPED_COLLECTIONS.has(collection)
       }).map(({ path: file, message }) => `${collection}/${file} ${message}`)
       expect(mismatches).toEqual([])
     }
