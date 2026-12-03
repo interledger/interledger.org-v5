@@ -85,7 +85,8 @@ describe('findTranslationMismatches', () => {
       {
         path: 'es/gone.mdx',
         kind: 'missing-original',
-        message: 'localizes /gone/, but no English file has that pathSlug.'
+        message:
+          'localizes /gone/, but no English file has that pathSlug. Restore the English file, or delete this translation with it.'
       }
     ])
   })
@@ -131,7 +132,7 @@ describe('findTranslationMismatches', () => {
         rules
       )
       expect(mismatch.message).toBe(
-        'localizes /faq/, but no English file in section summit has that pathSlug.'
+        'localizes /faq/, but no English file in section summit has that pathSlug. Restore the English file, or delete this translation with it.'
       )
     })
   })

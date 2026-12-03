@@ -119,7 +119,7 @@ function compareWithOriginal(
     return {
       path: file.path,
       kind: 'missing-original',
-      message: `localizes /${bareSlug(localizes)}/, but no English file${where} has that pathSlug.`
+      message: `localizes /${bareSlug(localizes)}/, but no English file${where} has that pathSlug. Restore the English file, or delete this translation with it.`
     }
   }
 
