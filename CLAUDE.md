@@ -633,6 +633,24 @@ Same rules as `src/utils/` above, applied to the Strapi CMS layer. Import from `
 - Files inside `cms/src/utils/` keep their internal cross-imports as relative paths — never import from `@/utils` inside the utils folder itself.
 - `cms/src/api/utils.ts` is a thin convenience re-export for API lifecycle files — keep it delegating to `@/utils`, don't add logic to it.
 
+## One pathSlug Per Page (ADR-004)
+
+Every language serves a page at the same slug: `/about-us/` and
+`/es/about-us/`. A translation's `pathSlug` and filename equal its English
+original's (`localizes`); blog filenames may differ only in the date prefix.
+
+- **Strapi** keeps the locales equal: `pathSlugLocaleSync.ts`
+  (`cms/src/utils/`) moves the other locale on a rename and gives a new
+  translation the English slug. Its follow-up save sends `{ pathSlug }` alone,
+  so `registerDocumentValidation` skips checks of the whole entry for it
+  (`isLocaleSlugFollowUp`); the slug checks still run. The field stays
+  `localized: true`. ADR-004's Enforcement section explains why.
+- **Repo edits** are checked by `src/schemas/translationSlugs.ts`, run by
+  `src/contentTranslationSlugs.test.ts` and by `pnpm sync:mdx`, which refuses
+  a mismatched translation: synced, it would rename the English entry.
+- `/es/` never belongs in a slug. Strapi strips it on save, and the frontmatter
+  schema rejects it.
+
 ## MDX Filenames
 
 Every MDX file under `src/content/` is named by the Strapi lifecycle that
