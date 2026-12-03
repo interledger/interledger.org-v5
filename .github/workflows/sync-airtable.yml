@@ -202,7 +202,7 @@ jobs:
           type or a formula error, or links a Project Leader contact with no name.
 
           A grant report enters when its **Publication Status** in the Airtable Published Reports
-          table is **Live**, and leaves when it changes. The sync fails, and opens no pull request,
+          table is **Live** and its grant is in the directory, and leaves when either changes. The sync fails, and opens no pull request,
           if a Live report is missing a required field or holds an invalid value.
 
           A legacy report is an older progress report, mostly on the community forum, linked from
@@ -210,9 +210,10 @@ jobs:
           failed: the run log names each skipped row. The sync fails only if every
           row is skipped.
 
-          Every grantee in the Airtable Grantees table has a profile. The sync fails, and opens no
-          pull request, if a grantee is missing a required field, holds an invalid value (a bad
-          slug, link or logo, for example) or shares its slug with another, or if the table is empty.
+          A grantee has a profile when at least one of its grants is in the directory. The sync
+          fails, and opens no pull request, if such a grantee is missing a required field, holds an
+          invalid value (a bad slug, link or logo, for example) or shares its slug with another, or
+          if no grantee is left.
 
           ## Related Issue
 

@@ -311,7 +311,8 @@ async function fetchGranteeDirectory(
 
 async function fetchGrantReports(
   meta: TableMeta,
-  apiToken: string
+  apiToken: string,
+  publicGrantIds: ReadonlySet<string>
 ): Promise<ParsedGrantReport[]> {
   const reportsTable = findById(
     meta.tables,
@@ -347,7 +348,11 @@ async function fetchGrantReports(
     params,
     apiToken
   )
-  const reports = toGrantReports(records)
+  const published = keepReportsOfPublishedGrants(records, publicGrantIds)
+  console.log(
+    `ℹ️  Report rows on published grants: ${published.length} (${records.length - published.length} left out)`
+  )
+  const reports = toGrantReports(published)
   if (reports instanceof Error) throw reports
   console.log(`ℹ️  Live grant reports: ${reports.length}`)
   return reports
@@ -355,7 +360,8 @@ async function fetchGrantReports(
 
 async function fetchGranteeProfiles(
   meta: TableMeta,
-  apiToken: string
+  apiToken: string,
+  publicGrantIds: ReadonlySet<string>
 ): Promise<ParsedGranteeProfile[]> {
   const granteesTable = findById(
     meta.tables,
@@ -386,7 +392,11 @@ async function fetchGranteeProfiles(
   const params = new URLSearchParams({ view: GRANTEES_VIEW_ID })
   profileFieldIdsToFetch().forEach((id) => params.append('fields[]', id))
   const records = await fetchAllRecords(GRANTEES_TABLE_ID, params, apiToken)
-  const profiles = toGranteeProfiles(records)
+  const published = keepPublishedGrantees(records, publicGrantIds)
+  console.log(
+    `ℹ️  Grantees with a published grant: ${published.length} (${records.length - published.length} left out)`
+  )
+  const profiles = toGranteeProfiles(published)
   if (profiles instanceof Error) throw profiles
   console.log(`ℹ️  Grantee profiles: ${profiles.length}`)
   return profiles
@@ -546,20 +556,6 @@ function reportName({ content }: ParsedGrantReport): string {
   return `${content.projectName} ${content.reportType} ${content.reportNumber} (ID: ${content.id})`
 }
 
-// Filters before the image download, so no image of a report on an
-// unpublished grant is stored in public/. The log is public, so it shows
-// counts only.
-function keepPublishedReports(
-  reports: ParsedGrantReport[],
-  publicGrantIds: ReadonlySet<string>
-): ParsedGrantReport[] {
-  const kept = keepReportsOfPublishedGrants(reports, publicGrantIds)
-  console.log(
-    `ℹ️  Live grant reports: ${kept.length} (${reports.length - kept.length} on grants not in the directory)`
-  )
-  return kept
-}
-
 // Every image of every report is tried, so one run lists all bad images.
 async function addReportImages(
   parsedReports: ParsedGrantReport[]
@@ -586,19 +582,6 @@ async function addReportImages(
   }
   throwOnImageProblems(problems, 'image(s)')
   return reports
-}
-
-// Filtered before the logos, so a logo of an unpublished grantee is never
-// stored in public/. The log is public, so it gives a count, never a name.
-function keepPublishedProfiles(
-  profiles: ParsedGranteeProfile[],
-  publishedGrantIds: ReadonlySet<string>
-): ParsedGranteeProfile[] {
-  const kept = keepPublishedGrantees(profiles, publishedGrantIds)
-  console.log(
-    `ℹ️  Grantee profiles with a published grant: ${kept.length} (${profiles.length - kept.length} left out)`
-  )
-  return kept
 }
 
 async function addProfileLogos(
@@ -727,18 +710,13 @@ async function importAirtableData() {
   const directoryResult = await runSyncPart('Grantee directory', () =>
     fetchGranteeDirectory(meta, apiToken)
   )
-  // A failed directory names no grant as public, so the warnings fall back
-  // to record IDs, and no report image is downloaded.
+  // A failed directory names no grant as public, so no report is checked or
+  // downloaded, and the legacy warnings fall back to record IDs.
   const publicGrantIds = new Set(
     directoryResult instanceof Error ? [] : directoryResult.map(({ id }) => id)
   )
   const reportsResult = await runSyncPart('Grant reports', async () =>
-    addReportImages(
-      keepPublishedReports(
-        await fetchGrantReports(meta, apiToken),
-        publicGrantIds
-      )
-    )
+    addReportImages(await fetchGrantReports(meta, apiToken, publicGrantIds))
   )
   // Without the directory there is no list of published grants to filter
   // the profiles by, so they are not fetched at all.
@@ -749,10 +727,7 @@ async function importAirtableData() {
         )
       : await runSyncPart('Grantee profiles', async () =>
           addProfileLogos(
-            keepPublishedProfiles(
-              await fetchGranteeProfiles(meta, apiToken),
-              publicGrantIds
-            )
+            await fetchGranteeProfiles(meta, apiToken, publicGrantIds)
           )
         )
   const legacyResult = await runSyncPart('Legacy grant reports', () =>

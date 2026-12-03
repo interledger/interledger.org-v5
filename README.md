@@ -788,12 +788,12 @@ export const SESSIONIZE_SUPPORTED_LOCALES = ['es', 'fr'] as const
 
 To make the work funded through Interledger Foundation grants easier to explore, the website publishes grantee data from Airtable. One sync script reads four tables and writes one committed JSON file for each:
 
-| File in `src/data/airtable/` | Airtable table        | Which records                         | Rendered by                                 |
-| ---------------------------- | --------------------- | ------------------------------------- | ------------------------------------------- |
-| `grantee-data.json`          | **Projects**          | marked **Published on Website**       | `/grant/grantee-directory`                  |
-| `grant-reports.json`         | **Published Reports** | **Publication Status** is **Live**    | `/grant/grantees/<slug>/reports/<report>`   |
-| `grantee-profiles.json`      | **Grantees**          | every grantee: all of them are public | no page yet                                 |
-| `legacy-grant-reports.json`  | **Submitted Reports** | a report link, on a directory grant   | report links on the grantee directory cards |
+| File in `src/data/airtable/` | Airtable table        | Which records                       | Rendered by                                 |
+| ---------------------------- | --------------------- | ----------------------------------- | ------------------------------------------- |
+| `grantee-data.json`          | **Projects**          | marked **Published on Website**     | `/grant/grantee-directory`                  |
+| `grant-reports.json`         | **Published Reports** | **Live**, on a directory grant      | `/grant/grantees/<slug>/reports/<report>`   |
+| `grantee-profiles.json`      | **Grantees**          | a grantee with a directory grant    | no page yet                                 |
+| `legacy-grant-reports.json`  | **Submitted Reports** | a report link, on a directory grant | report links on the grantee directory cards |
 
 Report images and grantee logos are downloaded into `public/img/grantee-reports/` and `public/img/grantee-profiles/`, and committed with the JSON.
 
@@ -820,6 +820,7 @@ Every table is read by field ID, so editors can rename a column in Airtable with
 **Grant reports** (`grant-reports.json`):
 
 - Fetches the **Published Reports** table through its public view, and keeps only reports whose **Publication Status** is **Live**. The sync checks the status itself, so a change to the view cannot publish a draft
+- Keeps only reports of grants in the directory, before any check. A grant left out of the directory is left out on purpose, and a check error would name the report in the public log. The log gives a count only
 - Required: **Published Date**, and the lookups **Project Name**, **Report Type**, **Report Num**, the grant record and **Project id** (exactly one value of digits). The lookups come from the submission, so this part never reads the **Submitted Reports** table or its private fields
 - Every content field can be empty: the five text sections, the license, the output types, the technologies and the images. An empty section or fact is left off the page
 - The reporting period dates can both be empty, but not only one of them, and the start must not be after the end
@@ -835,16 +836,17 @@ Every table is read by field ID, so editors can rename a column in Airtable with
 
 **Grantee profiles** (`grantee-profiles.json`):
 
-- Every grantee in the **Grantees** table gets a profile, and every field in its view is public
-- Required: **Name**, **Slug** (lowercase letters, numbers and single hyphens, since it becomes a URL segment), **Grantee Type** (Organisation or Individual), and the numbers **Grant Count**, **Total Committed** and **Published Reports** (0 or more)
-- Optional: **Formerly Known As**, **Description**, **Country**, **Website**, **X / Twitter**, **LinkedIn**, **Bluesky** and **Social Web** (links must be `http` or `https` URLs, so a fediverse handle such as `@name@example.social` fails the sync), **Grants**, **Thematic Tags** and **Logo**
+- A grantee gets a profile only when at least one of its **Grants** is in the directory, and **Grants** keeps only those grants. This runs before any check, for the same reason as the reports. The log gives a count only
+- Every field the sync reads is public for such a grantee. The rollups over all grants (**Grant Count**, **Total Committed**, **Published Reports** and **Thematic Tags**) are not read, because they include grants the site does not publish
+- Required: **Name**, **Slug** (lowercase letters, numbers and single hyphens, since it becomes a URL segment) and **Grantee Type** (Organisation or Individual)
+- Optional: **Formerly Known As**, **Description**, **Country**, **Website**, **X / Twitter**, **LinkedIn**, **Bluesky** and **Social Web** (links must be `http` or `https` URLs, so a fediverse handle such as `@name@example.social` fails the sync) and **Logo**
 - The logo has no alt text: the grantee's name shows next to it
 
 **Images** (report images and logos): each image field holds at most one file, of type JPEG, PNG, WebP or AVIF and at most 50 MB. The sync removes its metadata, limits its longest side (2,400 px for a report image, 1,024 px for a logo), encodes it as WebP and stores it under one folder per record. A later run reuses the stored file.
 
 **Failures:** the sync never leaves out bad data with only a log warning, because nobody reads the log of a run that passes. The one exception is the legacy grant reports (see above): a bad row is skipped, named in the log (by Report Id for a published grant, by record ID otherwise, because the log is public), and counted in the sync pull request. That part fails only when every row is skipped. A renamed column or an unused visible column is not bad data, so it is only logged. The sync fails, and writes no JSON file, on:
 
-- a missing required value, in the directory, report or profile tables
+- a missing required value, in the directory, or in a report or profile of a directory grant
 - an invalid value, required or optional: a value of the wrong type, a formula error (`#ERROR!`, `NaN`), a profile link that is not an `http` or `https` URL, or a bad slug. Directory values are checked by type only, so free text in **Project Links** is allowed; `grantee.ts` skips any entry that is not a usable URL
 - a **Project Leader** linked to a contact with no name
 - two grantees with the same slug
@@ -853,7 +855,7 @@ Every table is read by field ID, so editors can rename a column in Airtable with
 - an image that breaks the rules above, or fails to download or convert
 - a table, view or column it reads that was deleted, a field the reports or profiles need that is hidden in the view, or a view that is no longer a grid view
 - in the directory: **Project Name** hidden in the view, no published record, or a rendered column with no value on any published record (the column was emptied, or its formula returns a blank value in every row)
-- no grantee at all in the **Grantees** table
+- no grantee with a directory grant
 
 An empty optional cell is not an error. One failure lists every bad record in the directory, report and profile tables, so programs can fix them in one pass. Three kinds of problem still hide others until the next run: a missing or hidden table, view or column stops its part before any record is read; images, like the directory's blank-column check, are checked only once every record passes; and reports are linked to grantees only when the profiles pass, because the slug comes from them. The site keeps the last good data until a run passes and its pull request is merged.
 

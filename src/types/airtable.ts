@@ -136,7 +136,6 @@ export interface GranteeProfile {
   // Projects record IDs of published grants only. Each matches a record in
   // grantee-data.json.
   grantIds: string[]
-  thematicTags: string[]
   logo: SyncedImage | null
 }
 

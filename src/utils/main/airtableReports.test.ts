@@ -518,26 +518,23 @@ describe('toGrantReports', () => {
 
 describe('keepReportsOfPublishedGrants', () => {
   const OTHER_GRANT_ID = 'recUSF6jZiBVoqG02'
-  const reports = [
-    expectParsed(toGrantReport(liveReport({}, 'rec1'))),
-    expectParsed(
-      toGrantReport(
-        liveReport({ [F.grantRecord.id]: [OTHER_GRANT_ID] }, 'rec2')
-      )
-    ),
-    expectParsed(toGrantReport(liveReport({}, 'rec3')))
-  ]
 
-  it('keeps the reports of published grants, in order', () => {
-    expect(
-      keepReportsOfPublishedGrants(reports, new Set([GRANT_ID])).map(
-        ({ content }) => content.id
-      )
-    ).toEqual(['rec1', 'rec3'])
+  it('leaves out the reports of other grants, before any check', () => {
+    const records = [
+      liveReport({}, 'rec1'),
+      liveReport(
+        { [F.grantRecord.id]: [OTHER_GRANT_ID], [F.publishedDate.id]: 'x' },
+        'rec2'
+      ),
+      liveReport({ [F.grantRecord.id]: undefined }, 'rec3'),
+      liveReport({}, 'rec4')
+    ]
+    const kept = keepReportsOfPublishedGrants(records, new Set([GRANT_ID]))
+    expect(kept.map(({ id }) => id)).toEqual(['rec1', 'rec4'])
   })
 
   it('leaves out every report when no grant is published', () => {
-    expect(keepReportsOfPublishedGrants(reports, new Set())).toEqual([])
+    expect(keepReportsOfPublishedGrants([liveReport()], new Set())).toEqual([])
   })
 })
 

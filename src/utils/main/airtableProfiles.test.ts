@@ -5,7 +5,6 @@ import {
   findHiddenProfileFields,
   keepPublishedGrantees,
   profileFieldIdsToFetch,
-  splitThematicTags,
   toGranteeProfile,
   toGranteeProfiles
 } from './airtableProfiles'
@@ -58,8 +57,7 @@ describe('toGranteeProfile', () => {
         twitter: null,
         linkedIn: null,
         bluesky: null,
-        grantIds: [GRANT_ID],
-        thematicTags: []
+        grantIds: [GRANT_ID]
       },
       logoSource: null
     })
@@ -73,8 +71,7 @@ describe('toGranteeProfile', () => {
           [F.country.id]: 'Kenya',
           [F.website.id]: ' https://gib.example ',
           [F.socialWeb.id]: 'https://mastodon.social/@gib',
-          [F.bluesky.id]: 'https://bsky.app/profile/gib',
-          [F.thematicTags.id]: 'Women-led, Payments, Women-led'
+          [F.bluesky.id]: 'https://bsky.app/profile/gib'
         })
       )
     )
@@ -83,7 +80,6 @@ describe('toGranteeProfile', () => {
     expect(content.website).toBe('https://gib.example')
     expect(content.socialWeb).toBe('https://mastodon.social/@gib')
     expect(content.bluesky).toBe('https://bsky.app/profile/gib')
-    expect(content.thematicTags).toEqual(['Payments', 'Women-led'])
   })
 
   it('treats a blank optional text as empty', () => {
@@ -201,28 +197,6 @@ describe('toGranteeProfile', () => {
   })
 })
 
-describe('splitThematicTags', () => {
-  it('splits, trims, removes duplicates and sorts', () => {
-    expect(splitThematicTags('Women-led, Payments,Women-led , ')).toEqual([
-      'Payments',
-      'Women-led'
-    ])
-  })
-
-  it('accepts a list too, in case the rollup changes to an array', () => {
-    expect(splitThematicTags(['B', 'A', 'B'])).toEqual(['A', 'B'])
-  })
-
-  it('returns an empty list for a missing value', () => {
-    expect(splitThematicTags(undefined)).toEqual([])
-  })
-
-  it('returns undefined for a value of another shape', () => {
-    expect(splitThematicTags(3)).toBeUndefined()
-    expect(splitThematicTags([1])).toBeUndefined()
-  })
-})
-
 describe('toGranteeProfiles', () => {
   it('sorts by slug', () => {
     const result = toGranteeProfiles([
@@ -241,7 +215,7 @@ describe('toGranteeProfiles', () => {
     expect(error.message).toContain('Slug "gib" is used by recA, recB')
   })
 
-  it('fails on an empty table, because every grantee is public', () => {
+  it('fails when no grantee is left, because every published grant has one', () => {
     expect(toGranteeProfiles([])).toBeInstanceOf(Error)
   })
 
@@ -283,37 +257,41 @@ describe('findHiddenProfileFields', () => {
 
 describe('keepPublishedGrantees', () => {
   const OTHER_GRANT_ID = 'recUSF6jZiBVoqG02'
-  const profile = (id: string, grantIds: string[]) =>
-    expectParsed(toGranteeProfile(grantee({ [F.grants.id]: grantIds }, id)))
+  const PUBLISHED = new Set([GRANT_ID])
 
-  it('leaves out a grantee with no published grant', () => {
-    expect(
-      keepPublishedGrantees(
-        [profile('recGrantee000001', [OTHER_GRANT_ID])],
-        new Set([GRANT_ID])
-      )
-    ).toEqual([])
+  it('leaves out a grantee with no published grant, before any check', () => {
+    const hidden = grantee(
+      { [F.grants.id]: [OTHER_GRANT_ID], [F.slug.id]: 'Bad Slug' },
+      'recGrantee000002'
+    )
+    const kept = keepPublishedGrantees([grantee(), hidden], PUBLISHED)
+    expect(kept.map(({ id }) => id)).toEqual(['recGrantee000001'])
+    expectParsed(toGranteeProfiles(kept))
   })
 
   it('keeps only the published grants of a grantee, in order', () => {
-    const kept = keepPublishedGrantees(
-      [
-        profile('recGrantee000001', [OTHER_GRANT_ID, GRANT_ID]),
-        profile('recGrantee000002', [OTHER_GRANT_ID])
-      ],
-      new Set([GRANT_ID])
+    const [kept] = keepPublishedGrantees(
+      [grantee({ [F.grants.id]: [OTHER_GRANT_ID, GRANT_ID] })],
+      PUBLISHED
     )
-    expect(kept.map(({ content }) => [content.id, content.grantIds])).toEqual([
-      ['recGrantee000001', [GRANT_ID]]
+    expect(expectParsed(toGranteeProfile(kept!)).content.grantIds).toEqual([
+      GRANT_ID
     ])
   })
 
-  it('leaves out every grantee when no grant is published', () => {
+  it('leaves out a grantee with no grants or a value of another shape', () => {
     expect(
       keepPublishedGrantees(
-        [profile('recGrantee000001', [GRANT_ID])],
-        new Set()
+        [
+          grantee({ [F.grants.id]: undefined }, 'recA'),
+          grantee({ [F.grants.id]: GRANT_ID }, 'recB')
+        ],
+        PUBLISHED
       )
     ).toEqual([])
+  })
+
+  it('leaves out every grantee when no grant is published', () => {
+    expect(keepPublishedGrantees([grantee()], new Set())).toEqual([])
   })
 })

@@ -306,7 +306,6 @@ export {
   findHiddenProfileFields,
   keepPublishedGrantees,
   profileFieldIdsToFetch,
-  splitThematicTags,
   toGranteeProfile,
   toGranteeProfiles
 } from './main/airtableProfiles'
