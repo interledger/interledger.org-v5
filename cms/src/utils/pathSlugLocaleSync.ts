@@ -61,6 +61,13 @@ export interface LocaleSlugWrite {
 export interface PathSlugLocaleSyncDeps {
   /** Content types that have a pathSlug. */
   uids: readonly string[]
+  /**
+   * The scalar fields every locale shares (`localized: false`), such as
+   * `section`. The follow-up save carries the ones this save sends: Strapi's
+   * i18n copies a shared field from whichever locale it reads first, so a
+   * follow-up without them would copy the old value back over this save's.
+   */
+  sharedFields: (uid: string) => readonly string[]
   /** Every locale row of the document. */
   readLocaleSlugs: (uid: string, documentId: string) => Promise<LocaleSlug[]>
   /** The slug checks a save in `locale` runs, e.g. "already in use". */
@@ -146,6 +153,15 @@ export function planLocaleSlugs(
   return { others: behind, slug: sent }
 }
 
+function pickFields(
+  data: Record<string, unknown>,
+  fields: readonly string[]
+): Record<string, unknown> {
+  return Object.fromEntries(
+    fields.filter((field) => field in data).map((field) => [field, data[field]])
+  )
+}
+
 /**
  * The error a check gave for another locale, saying which one. Field errors
  * stay on `pathSlug`, so the admin highlights the field the editor typed in.
@@ -184,15 +200,20 @@ export function createPathSlugLocaleSync(
     if (plan.ownSlug) data.pathSlug = plan.ownSlug
     if (plan.others.length === 0) return next()
 
-    // Check every other locale before anything is written: a slug free in
-    // Spanish can be taken in English, and a refusal after this save's
-    // export would leave its files moved and the database rolled back.
+    const followUpData = {
+      ...pickFields(data, deps.sharedFields(ctx.uid)),
+      pathSlug: plan.slug
+    }
     const writes = plan.others.map((other) => ({
       uid: ctx.uid,
       documentId,
       locale: other,
-      data: { ...data, pathSlug: plan.slug }
+      data: followUpData
     }))
+    // Check every other locale with exactly what will be written there,
+    // before anything is: a slug free in Spanish can be taken in English, and
+    // a refusal after this save's export would roll the database back but
+    // leave its files moved.
     for (const write of writes) {
       const refused = await deps.validateInLocale(write)
       if (refused) throw otherLocaleError(write.locale, refused)
@@ -201,9 +222,7 @@ export function createPathSlugLocaleSync(
     return deps.transaction(async () => {
       const saved = await next()
       for (const write of writes) {
-        await runAsLocaleSlugFollowUp(() =>
-          deps.updateLocaleSlug({ ...write, data: { pathSlug: plan.slug } })
-        )
+        await runAsLocaleSlugFollowUp(() => deps.updateLocaleSlug(write))
       }
       return saved
     })

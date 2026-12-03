@@ -373,6 +373,34 @@ async function validatePathSlugInLocale(
   })
 }
 
+/** Attribute types that hold a value of their own, not other rows. */
+const NON_SCALAR_ATTRIBUTE_TYPES = new Set([
+  'component',
+  'dynamiczone',
+  'media',
+  'relation'
+])
+
+interface SharedFieldsModel {
+  attributes?: Record<
+    string,
+    { type?: string; pluginOptions?: { i18n?: { localized?: boolean } } }
+  >
+}
+
+/** A model's scalar fields that every locale shares (`localized: false`). */
+export function sharedScalarFields(
+  model: SharedFieldsModel | undefined
+): string[] {
+  return Object.entries(model?.attributes ?? {})
+    .filter(
+      ([, attribute]) =>
+        attribute.pluginOptions?.i18n?.localized === false &&
+        !NON_SCALAR_ATTRIBUTE_TYPES.has(attribute.type ?? '')
+    )
+    .map(([name]) => name)
+}
+
 interface LocaleSlugRow {
   locale?: unknown
   pathSlug?: unknown
@@ -388,6 +416,7 @@ export function registerPathSlugLocaleSync(strapi: {
     use: (middleware: DocumentValidationMiddleware) => void
   }
   db: { transaction: <T>(run: () => Promise<T>) => Promise<T> }
+  getModel: (uid: string) => SharedFieldsModel | undefined
 }) {
   const documentsOf = (uid: string) =>
     strapi.documents(uid) as {
@@ -397,6 +426,7 @@ export function registerPathSlugLocaleSync(strapi: {
   strapi.documents.use(
     createPathSlugLocaleSync({
       uids: PATH_SLUG_UIDS,
+      sharedFields: (uid) => sharedScalarFields(strapi.getModel(uid)),
       readLocaleSlugs: async (uid, documentId) => {
         const rows = (await documentsOf(uid).findMany({
           filters: { documentId },

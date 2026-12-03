@@ -143,6 +143,22 @@ export function createFlatLocaleMdxLifecycle<
     return filepath
   }
 
+  /**
+   * A translation with its English original's section. `section` is not
+   * localized, but Strapi copies a change to the other locale only after the
+   * save's own export has run, so reading the translation's row would name
+   * its file after the old section and leave a stray file behind.
+   */
+  function withEnglishSection(
+    entry: T | null,
+    englishEntry: T | null
+  ): T | null {
+    if (!entry || !englishEntry || englishEntry.section === undefined) {
+      return entry
+    }
+    return { ...entry, section: englishEntry.section }
+  }
+
   async function exportAllLocales(documentId: string): Promise<string[]> {
     const filepaths: string[] = []
     const englishEntry = await fetchPublished(documentId, 'en')
@@ -153,7 +169,10 @@ export function createFlatLocaleMdxLifecycle<
         const entry =
           locale === 'en'
             ? englishEntry
-            : await fetchPublished(documentId, locale)
+            : withEnglishSection(
+                await fetchPublished(documentId, locale),
+                englishEntry
+              )
         if (!entry) {
           console.log(`⏭️  No published ${locale} ${label} for ${documentId}`)
           continue

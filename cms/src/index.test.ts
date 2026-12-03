@@ -14,7 +14,8 @@ import {
   registerDocumentValidation,
   registerPathSlugValidation,
   registerPathSlugLocaleSync,
-  registerGrantSlugSiblingValidation
+  registerGrantSlugSiblingValidation,
+  sharedScalarFields
 } from './index'
 
 describe('buildLayoutConfiguration', () => {
@@ -741,7 +742,15 @@ describe('registerPathSlugLocaleSync', () => {
       { use }
     )
     const transaction = vi.fn(async <T>(run: () => Promise<T>) => run())
-    registerPathSlugLocaleSync({ documents, db: { transaction } })
+    const getModel = () => ({
+      attributes: {
+        section: {
+          type: 'enumeration',
+          pluginOptions: { i18n: { localized: false } }
+        }
+      }
+    })
+    registerPathSlugLocaleSync({ documents, db: { transaction }, getModel })
     return { middleware: use.mock.calls[0][0] as Middleware, update }
   }
 
@@ -819,7 +828,11 @@ describe('registerPathSlugLocaleSync', () => {
       section: 'summit'
     })
     await result
-    expect(free.update).toHaveBeenCalledOnce()
+    expect(free.update).toHaveBeenCalledWith({
+      documentId: 'd1',
+      locale: 'en',
+      data: { pathSlug: '/faq/', section: 'summit' }
+    })
 
     const taken = register({ [FAQ]: [...rows[FAQ], faq('en', 'd3', 'summit')] })
     const refused = await rename(taken.middleware, FAQ, 'es', {
@@ -882,5 +895,32 @@ describe('registerDocumentValidation on a slug follow-up save', () => {
     ).resolves.toBe('saved')
     expect(validate).not.toHaveBeenCalled()
     await expect(middleware(ctx, next)).rejects.toThrow('Title is required.')
+  })
+})
+
+describe('sharedScalarFields', () => {
+  it('lists the scalar fields every locale shares', () => {
+    const localized = { pluginOptions: { i18n: { localized: true } } }
+    const shared = { pluginOptions: { i18n: { localized: false } } }
+    expect(
+      sharedScalarFields({
+        attributes: {
+          title: { type: 'string', ...localized },
+          section: { type: 'enumeration', ...shared },
+          draft: { type: 'boolean', ...shared },
+          // Not copied: they hold other rows, not a value.
+          hero: { type: 'component', ...shared },
+          content: { type: 'dynamiczone', ...shared },
+          image: { type: 'media', ...shared },
+          author: { type: 'relation', ...shared },
+          // No i18n option: Strapi treats it as localized.
+          pathSlug: { type: 'string' }
+        }
+      })
+    ).toEqual(['section', 'draft'])
+  })
+
+  it('lists nothing for a missing model', () => {
+    expect(sharedScalarFields(undefined)).toEqual([])
   })
 })

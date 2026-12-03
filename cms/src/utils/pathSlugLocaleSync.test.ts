@@ -117,6 +117,7 @@ function harness(rows: LocaleSlug[]): Harness {
   const order: string[] = []
   const deps: PathSlugLocaleSyncDeps = {
     uids: [PAGE],
+    sharedFields: () => ['section'],
     readLocaleSlugs: vi.fn(async () => rows),
     validateInLocale: vi.fn(async () => undefined),
     updateLocaleSlug: vi.fn(async (write) => {
@@ -163,19 +164,21 @@ describe('createPathSlugLocaleSync', () => {
     })
   })
 
-  // The checks see the whole save (section), not just the slug.
-  it('checks the slug in the other locale with the saved fields', async () => {
+  // Strapi's i18n copies a shared field from whichever locale it reads
+  // first: a follow-up without the new section would copy the old one back.
+  it('carries the shared fields this save sends to the other locale', async () => {
     const { middleware, deps } = harness(both('/a/', '/a/'))
-    const data = { pathSlug: '/b/', section: 'summit' }
+    const data = { pathSlug: '/b/', section: 'summit', title: 'Hola' }
 
-    await middleware(updateContext('en', data), vi.fn())
+    await middleware(updateContext('es', data), vi.fn())
 
-    expect(deps.validateInLocale).toHaveBeenCalledWith({
-      uid: PAGE,
-      documentId: DOCUMENT_ID,
-      locale: 'es',
-      data: { pathSlug: '/b/', section: 'summit' }
-    })
+    const followUp = { pathSlug: '/b/', section: 'summit' }
+    expect(deps.validateInLocale).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: 'en', data: followUp })
+    )
+    expect(deps.updateLocaleSlug).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: 'en', data: followUp })
+    )
   })
 
   it('refuses a slug taken in the other locale before anything is saved', async () => {
