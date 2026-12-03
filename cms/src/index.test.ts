@@ -3,6 +3,7 @@ import os from 'os'
 import path from 'path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { errors } from '@strapi/utils'
+import { runAsLocaleSlugFollowUp } from './utils/pathSlugLocaleSync'
 import {
   assertUploadWithinLimit,
   buildLayoutConfiguration,
@@ -12,6 +13,7 @@ import {
   PATH_SLUG_UIDS,
   registerDocumentValidation,
   registerPathSlugValidation,
+  registerPathSlugLocaleSync,
   registerGrantSlugSiblingValidation
 } from './index'
 
@@ -668,5 +670,217 @@ describe('registerPathSlugValidation', () => {
     })
     await redirect.result
     expect(redirect.next).toHaveBeenCalledOnce()
+  })
+})
+
+describe('registerPathSlugLocaleSync', () => {
+  const PAGE = 'api::foundation-page.foundation-page'
+  const FAQ = 'api::faq.faq'
+  const GRANT_PAGE = 'api::grant-page.grant-page'
+  const OVERVIEW = 'api::grant-overview-page.grant-overview-page'
+
+  type Middleware = (
+    ctx: {
+      uid: string
+      action: string
+      params: {
+        documentId?: string
+        locale?: string
+        data?: Record<string, unknown>
+      }
+    },
+    next: () => Promise<unknown>
+  ) => Promise<unknown>
+
+  interface Row {
+    documentId: string
+    locale: string
+    pathSlug: string
+    section?: string
+  }
+
+  // A fake document service over `rows`, answering the two reads the
+  // middleware makes: every locale of one document, and the slug checks.
+  function register(rowsByUid: Record<string, Row[]>) {
+    const use = vi.fn()
+    const update = vi.fn(async () => ({}))
+    const documents = Object.assign(
+      vi.fn((uid: string) => {
+        const rows = rowsByUid[uid] ?? []
+        return {
+          update,
+          findOne: vi.fn(
+            async (options: { documentId: string; locale: string }) =>
+              rows.find(
+                (row) =>
+                  row.documentId === options.documentId &&
+                  row.locale === options.locale
+              ) ?? null
+          ),
+          findMany: vi.fn(
+            async (options: {
+              locale: string
+              filters: Record<string, unknown>
+            }) => {
+              const { documentId, pathSlug, section } = options.filters as {
+                documentId?: string
+                pathSlug?: { $in: string[] }
+                section?: string
+              }
+              return rows.filter(
+                (row) =>
+                  (options.locale === '*' || row.locale === options.locale) &&
+                  (!documentId || row.documentId === documentId) &&
+                  (!pathSlug || pathSlug.$in.includes(row.pathSlug)) &&
+                  (!section || row.section === section)
+              )
+            }
+          )
+        }
+      }),
+      { use }
+    )
+    const transaction = vi.fn(async <T>(run: () => Promise<T>) => run())
+    registerPathSlugLocaleSync({ documents, db: { transaction } })
+    return { middleware: use.mock.calls[0][0] as Middleware, update }
+  }
+
+  const page = (locale: string, pathSlug: string, documentId = 'd1') => ({
+    documentId,
+    locale,
+    pathSlug
+  })
+
+  async function rename(
+    middleware: Middleware,
+    uid: string,
+    locale: string,
+    data: Record<string, unknown>
+  ) {
+    const next = vi.fn(async () => ({}))
+    const result = middleware(
+      { uid, action: 'update', params: { documentId: 'd1', locale, data } },
+      next
+    )
+    return { result, next }
+  }
+
+  it('moves English when the Spanish slug is renamed', async () => {
+    const { middleware, update } = register({
+      [PAGE]: [page('en', '/a/'), page('es', '/a/')]
+    })
+
+    const { result, next } = await rename(middleware, PAGE, 'es', {
+      pathSlug: '/b/'
+    })
+    await result
+
+    expect(next).toHaveBeenCalledOnce()
+    expect(update).toHaveBeenCalledWith({
+      documentId: 'd1',
+      locale: 'en',
+      data: { pathSlug: '/b/' }
+    })
+  })
+
+  it('refuses a Spanish rename to a slug another English page holds', async () => {
+    const { middleware, update } = register({
+      [PAGE]: [page('en', '/a/'), page('es', '/a/'), page('en', '/b/', 'd2')]
+    })
+
+    const { result, next } = await rename(middleware, PAGE, 'es', {
+      pathSlug: '/b/'
+    })
+
+    await expect(result).rejects.toThrow(
+      'Path Slug "/b/" is already used by another entry. The English version shares this path slug'
+    )
+    expect(next).not.toHaveBeenCalled()
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  // FAQ slugs are unique per Section: /faq/ in summit and foundation is fine.
+  it('checks a section-scoped slug within its Section', async () => {
+    const faq = (locale: string, documentId: string, section: string) => ({
+      ...page(locale, '/faq/', documentId),
+      section
+    })
+    const rows = {
+      [FAQ]: [
+        { ...page('en', '/old/'), section: 'summit' },
+        { ...page('es', '/old/'), section: 'summit' },
+        faq('en', 'd2', 'foundation')
+      ]
+    }
+
+    const free = register(rows)
+    const { result } = await rename(free.middleware, FAQ, 'es', {
+      pathSlug: '/faq/',
+      section: 'summit'
+    })
+    await result
+    expect(free.update).toHaveBeenCalledOnce()
+
+    const taken = register({ [FAQ]: [...rows[FAQ], faq('en', 'd3', 'summit')] })
+    const refused = await rename(taken.middleware, FAQ, 'es', {
+      pathSlug: '/faq/',
+      section: 'summit'
+    })
+    await expect(refused.result).rejects.toThrow(
+      'is already used by another summit entry'
+    )
+  })
+
+  // Grant pages and grant overview pages share the /grant/ URL tree.
+  it('refuses a slug an English grant overview page holds', async () => {
+    const { middleware } = register({
+      [GRANT_PAGE]: [page('en', '/a/'), page('es', '/a/')],
+      [OVERVIEW]: [page('en', '/b/', 'o1')]
+    })
+
+    const { result } = await rename(middleware, GRANT_PAGE, 'es', {
+      pathSlug: '/b/'
+    })
+
+    await expect(result).rejects.toThrow(
+      'Path Slug "/b/" is already used by a Grant Overview Page.'
+    )
+  })
+
+  it('gives a new Spanish locale the English slug', async () => {
+    const { middleware, update } = register({ [PAGE]: [page('en', '/a/')] })
+    const data: Record<string, unknown> = { pathSlug: '/typed/' }
+
+    const { result } = await rename(middleware, PAGE, 'es', data)
+    await result
+
+    expect(data.pathSlug).toBe('/a/')
+    expect(update).not.toHaveBeenCalled()
+  })
+})
+
+describe('registerDocumentValidation on a slug follow-up save', () => {
+  it('skips the checks of the whole entry', async () => {
+    const use = vi.fn()
+    const validate = vi.fn(
+      () => new errors.ValidationError('Title is required.')
+    )
+    registerDocumentValidation({ documents: { use } }, 'api::faq.faq', validate)
+    const middleware = use.mock.calls[0][0] as (
+      ctx: { uid: string; action: string; params: Record<string, unknown> },
+      next: () => Promise<unknown>
+    ) => Promise<unknown>
+    const ctx = {
+      uid: 'api::faq.faq',
+      action: 'update',
+      params: { data: { pathSlug: '/b/' } }
+    }
+    const next = vi.fn(async () => 'saved')
+
+    await expect(
+      runAsLocaleSlugFollowUp(() => middleware(ctx, next))
+    ).resolves.toBe('saved')
+    expect(validate).not.toHaveBeenCalled()
+    await expect(middleware(ctx, next)).rejects.toThrow('Title is required.')
   })
 })

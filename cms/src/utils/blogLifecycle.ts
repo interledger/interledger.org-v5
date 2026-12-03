@@ -17,6 +17,7 @@ import {
   ckeditorFieldToParsedMarkdown
 } from './mdx'
 import { mdxSubpath } from './mdxFilenames'
+import { localeName } from './locales'
 import { generateBlurPlaceholder } from './imageBlurPlaceholder'
 import { BLOG_CONTENT_POPULATE } from './contentPopulate'
 import { toValidationError } from './contentValidation'
@@ -172,17 +173,6 @@ function abortedSaveError(reason: string): Error {
   )
 }
 
-/** Names an editor recognizes. An unknown code is left as the code. */
-const BLOG_VERSION_NAMES: Record<string, string> = {
-  en: 'English',
-  es: 'Spanish'
-}
-
-function blogVersionName(locale: string): string {
-  const code = locale.trim() || defaultLang
-  return BLOG_VERSION_NAMES[code] ?? code
-}
-
 /**
  * An English save rewrites the Spanish file too. Name the version that
  * failed, so the editor knows which entry to open. Field errors from
@@ -194,7 +184,7 @@ function blogExportError(
 ): errors.ValidationError {
   const validationError = toValidationError(error)
   return new errors.ValidationError(
-    `The ${blogVersionName(locale)} version could not be exported: ${validationError.message}`,
+    `The ${localeName(locale)} version could not be exported: ${validationError.message}`,
     validationError.details
   )
 }
@@ -487,9 +477,7 @@ export function createBlogLifecycle({ outputDir }: { outputDir: string }) {
       if (post instanceof Error) {
         // The editor is told the locale. The database text stays in the log.
         console.error(`⚠️  ${post.message}`)
-        return new Error(
-          `could not read the ${blogVersionName(locale)} version`
-        )
+        return new Error(`could not read the ${localeName(locale)} version`)
       }
       if (!post) continue
       const normalized = withNormalizedLocale(post)
@@ -638,7 +626,7 @@ export function createBlogLifecycle({ outputDir }: { outputDir: string }) {
       )
       if (unread.length > 0) {
         throw abortedSaveError(
-          `could not read the ${unread.map(blogVersionName).join(' or ')} version after saving`
+          `could not read the ${unread.map(localeName).join(' or ')} version after saving`
         )
       }
 

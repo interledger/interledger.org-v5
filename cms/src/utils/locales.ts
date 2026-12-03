@@ -11,3 +11,15 @@ export const defaultLang = 'en'
 
 /** Every locale the site exports. */
 export const LOCALES = [defaultLang, 'es']
+
+/** Locale names an editor recognizes. */
+const LOCALE_NAMES: Record<string, string> = {
+  en: 'English',
+  es: 'Spanish'
+}
+
+/** The editor-facing name of a locale; an unknown code stays the code. */
+export function localeName(locale: string): string {
+  const code = locale.trim() || defaultLang
+  return LOCALE_NAMES[code] ?? code
+}

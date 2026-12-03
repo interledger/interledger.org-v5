@@ -41,6 +41,10 @@ import {
   mergeValidationErrors,
   toValidationError,
   normalizeRelativeLinksInDocumentData,
+  createPathSlugLocaleSync,
+  isLocaleSlugFollowUp,
+  type LocaleSlugWrite,
+  defaultLang,
   LOCALES,
   shouldSkipMdxExport,
   extractBearerToken,
@@ -175,6 +179,9 @@ export function registerDocumentValidation(
   ) => errors.ValidationError | undefined
 ) {
   strapi.documents.use(async (ctx, next) => {
+    // A rename's follow-up save in the other locale sends only the slug,
+    // which these checks of the whole entry would read as an empty entry.
+    if (isLocaleSlugFollowUp()) return next()
     if (
       ctx.uid === uid &&
       (ctx.action === 'create' || ctx.action === 'update')
@@ -334,6 +341,82 @@ export function registerPathSlugValidation(strapi: {
   })
 }
 
+/**
+ * The slug checks a save in `locale` runs, for a slug that a save in another
+ * locale is about to move there (see `pathSlugLocaleSync.ts`). The same
+ * checks as the per-type registrations in `bootstrap`.
+ */
+async function validatePathSlugInLocale(
+  documents: (uid: string) => unknown,
+  write: LocaleSlugWrite
+): Promise<errors.ValidationError | undefined> {
+  const { uid, documentId, locale, data } = write
+  const check = {
+    documents: documents(uid) as SectionScopedSlugFinder,
+    data,
+    documentId,
+    locale
+  }
+  const refused = (SECTION_SCOPED_SLUG_UIDS as readonly string[]).includes(uid)
+    ? await validateSectionScopedSlug(check)
+    : await validateUniqueSlug(check)
+  if (refused) return refused
+
+  const sibling = GRANT_SLUG_SIBLINGS.find(([ownUid]) => ownUid === uid)
+  if (!sibling || isCodeSyncRequest()) return undefined
+  const [, otherUid, otherLabel] = sibling
+  return validateSlugFreeInOtherCollection({
+    otherDocuments: documents(otherUid) as SectionScopedSlugFinder,
+    otherLabel,
+    data,
+    locale
+  })
+}
+
+interface LocaleSlugRow {
+  locale?: unknown
+  pathSlug?: unknown
+}
+
+/**
+ * One pathSlug for every locale of a document (ADR-004): a rename in one
+ * locale moves the others, and a new locale starts on the document's slug.
+ * See `pathSlugLocaleSync.ts`.
+ */
+export function registerPathSlugLocaleSync(strapi: {
+  documents: ((uid: string) => unknown) & {
+    use: (middleware: DocumentValidationMiddleware) => void
+  }
+  db: { transaction: <T>(run: () => Promise<T>) => Promise<T> }
+}) {
+  const documentsOf = (uid: string) =>
+    strapi.documents(uid) as {
+      findMany: (options: Record<string, unknown>) => Promise<unknown[]>
+      update: (options: Record<string, unknown>) => Promise<unknown>
+    }
+  strapi.documents.use(
+    createPathSlugLocaleSync({
+      uids: PATH_SLUG_UIDS,
+      readLocaleSlugs: async (uid, documentId) => {
+        const rows = (await documentsOf(uid).findMany({
+          filters: { documentId },
+          locale: '*',
+          fields: ['locale', 'pathSlug']
+        })) as LocaleSlugRow[]
+        return rows.map((row) => ({
+          locale: typeof row.locale === 'string' ? row.locale : defaultLang,
+          pathSlug: typeof row.pathSlug === 'string' ? row.pathSlug : null
+        }))
+      },
+      validateInLocale: (write) =>
+        validatePathSlugInLocale(strapi.documents, write),
+      updateLocaleSlug: ({ uid, documentId, locale, data }) =>
+        documentsOf(uid).update({ documentId, locale, data }),
+      transaction: (run) => strapi.db.transaction(run)
+    })
+  )
+}
+
 // Strapi instance type for lifecycle functions
 interface StrapiDocumentService {
   findMany: (options: Record<string, unknown>) => Promise<unknown[]>
@@ -488,7 +571,8 @@ interface StrapiInstance {
   log: StrapiLogger
   getModel: GetModel
   dirs: { static: { public: string } }
-  db?: {
+  db: {
+    transaction: <T>(run: () => Promise<T>) => Promise<T>
     lifecycles?: {
       subscribe: (subscription: {
         models: string[]
@@ -2696,6 +2780,10 @@ export default {
     registerDocumentValidation(strapi, 'api::faq.faq', (body) =>
       validateFaqSections(body)
     )
+    // One pathSlug for every locale (ADR-004). Before the checks below, so
+    // they judge the slug it sets on a new or drifted locale; the other
+    // locales move only after this save has passed them.
+    registerPathSlugLocaleSync(strapi)
     // Every pathSlug is lowercase kebab segments (INTORG-574). The save hook
     // above has already fixed spaces, underscores and capitals.
     registerPathSlugValidation(strapi)
