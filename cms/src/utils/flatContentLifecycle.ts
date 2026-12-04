@@ -21,6 +21,7 @@ import {
   removeLocalizesFromLocaleFiles
 } from './localeMdxUtils'
 import { scheduleGitSync, type SyncContext } from './gitSync'
+import { isEnglishFollowUpPending } from './pathSlugLocaleSync'
 
 export interface FlatContentLifecycleConfig<
   T extends {
@@ -254,7 +255,7 @@ export function createFlatLocaleMdxLifecycle<
       }
       state: { oldPathSlug?: string; oldSection?: string | null }
     }) {
-      if (shouldSkipMdxExport()) return
+      if (shouldSkipMdxExport() || isEnglishFollowUpPending()) return
       const target = await resolveUpdateTarget(event, contentTypeUid)
       if (target instanceof Error) {
         console.error(`⚠️  ${target.message}`)
@@ -276,6 +277,10 @@ export function createFlatLocaleMdxLifecycle<
     }) {
       const { result } = event
       if (shouldSkipMdxExport()) return
+      // A translation's rename: the English follow-up moves every file. The
+      // English entry still holds the old slug here, so an export would write
+      // the old name under the new section, a file nothing deletes.
+      if (isEnglishFollowUpPending()) return
       if (!result?.documentId || !result.publishedAt) return
 
       const { oldPathSlug, oldSection = null } = event.state

@@ -42,6 +42,23 @@ export function runAsLocaleSlugFollowUp<T>(save: () => Promise<T>): Promise<T> {
   return localeSlugFollowUp.run(true, save)
 }
 
+/** Set while a translation's rename is saved, before English follows it. */
+const englishFollowUpPending = new AsyncLocalStorage<true>()
+
+/**
+ * True inside a translation's save that renames the slug, when the English
+ * entry will be moved right after it. The English entry still holds the old
+ * slug here, so an export would write files under a mix of old and new
+ * values: the follow-up writes every locale instead.
+ */
+export function isEnglishFollowUpPending(): boolean {
+  return englishFollowUpPending.getStore() === true
+}
+
+function runWithEnglishFollowUpPending<T>(save: () => Promise<T>): Promise<T> {
+  return englishFollowUpPending.run(true, save)
+}
+
 /** One locale row of a document: its locale and stored slug. */
 export interface LocaleSlug {
   locale: string
@@ -219,8 +236,11 @@ export function createPathSlugLocaleSync(
       if (refused) throw otherLocaleError(write.locale, refused)
     }
 
+    const englishFollows = plan.others.includes(defaultLang)
     return deps.transaction(async () => {
-      const saved = await next()
+      const saved = await (englishFollows
+        ? runWithEnglishFollowUpPending(next)
+        : next())
       for (const write of writes) {
         await runAsLocaleSlugFollowUp(() => deps.updateLocaleSlug(write))
       }

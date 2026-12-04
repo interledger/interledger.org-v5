@@ -2,6 +2,7 @@ import { errors } from '@strapi/utils'
 import { describe, expect, it, vi } from 'vitest'
 import {
   createPathSlugLocaleSync,
+  isEnglishFollowUpPending,
   isLocaleSlugFollowUp,
   planLocaleSlugs,
   type LocaleSlug,
@@ -302,5 +303,33 @@ describe('isLocaleSlugFollowUp', () => {
 
     expect(seen).toEqual({ save: false, followUp: true })
     expect(isLocaleSlugFollowUp()).toBe(false)
+  })
+})
+
+describe('isEnglishFollowUpPending', () => {
+  async function observe(locale: string) {
+    const { middleware, deps } = harness(both('/a/', '/a/'))
+    const seen: Record<string, boolean> = {}
+    vi.mocked(deps.updateLocaleSlug).mockImplementation(async () => {
+      seen.followUp = isEnglishFollowUpPending()
+    })
+    await middleware(
+      updateContext(locale, { pathSlug: '/b/' }),
+      vi.fn(async () => {
+        seen.save = isEnglishFollowUpPending()
+      })
+    )
+    return seen
+  }
+
+  // The English follow-up writes every locale's files; a Spanish save
+  // exporting first would write them under the old English slug.
+  it('is true only during a Spanish rename English will follow', async () => {
+    expect(await observe('es')).toEqual({ save: true, followUp: false })
+    expect(isEnglishFollowUpPending()).toBe(false)
+  })
+
+  it('is false during an English rename', async () => {
+    expect(await observe('en')).toEqual({ save: false, followUp: false })
   })
 })

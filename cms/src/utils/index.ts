@@ -159,6 +159,7 @@ export {
 // One pathSlug for every locale of a document (ADR-004)
 export {
   createPathSlugLocaleSync,
+  isEnglishFollowUpPending,
   isLocaleSlugFollowUp,
   planLocaleSlugs,
   runAsLocaleSlugFollowUp,

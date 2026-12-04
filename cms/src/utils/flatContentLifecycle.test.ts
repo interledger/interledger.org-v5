@@ -2,7 +2,11 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFlatLocaleMdxLifecycle, mdxSubpath } from '@/utils'
+import {
+  createFlatLocaleMdxLifecycle,
+  createPathSlugLocaleSync,
+  mdxSubpath
+} from '@/utils'
 
 interface Profile {
   pathSlug: string
@@ -157,6 +161,47 @@ describe('createFlatLocaleMdxLifecycle — slug rename', () => {
 
     const newName = mdxSubpath('flat-section', {
       pathSlug: 'jane',
+      section: 'summit'
+    })
+    const mdxIn = (locale: string) =>
+      fs.readdirSync(getBaseDir(locale)).filter((file) => file.endsWith('.mdx'))
+    expect(fs.existsSync(oldEn)).toBe(false)
+    expect(fs.existsSync(oldEs)).toBe(false)
+    expect(mdxIn('en')).toEqual([newName])
+    expect(mdxIn('es')).toEqual([newName])
+  })
+
+  // INTORG-1394: Strapi copies the new section to the English row only after
+  // the English follow-up. The Spanish save's export wrote both locales under
+  // the old slug and the new section, and nothing deleted those files.
+  it('moves every locale file when Spanish renames and changes the section', async () => {
+    const oldEn = seedFile('en', 'jane')
+    const oldEs = seedFile('es', 'jane')
+    const renameEverywhere = createPathSlugLocaleSync({
+      uids: ['api::profile-page.profile-page'],
+      sharedFields: () => ['section'],
+      readLocaleSlugs: async () =>
+        Object.values(entries).map(({ locale, pathSlug }) => ({
+          locale,
+          pathSlug
+        })),
+      validateInLocale: async () => undefined,
+      updateLocaleSlug: ({ locale, data }) => save(locale, data),
+      transaction: (run) => run()
+    })
+    const changes = { pathSlug: 'jane-doe', section: 'summit' }
+
+    await renameEverywhere(
+      {
+        uid: 'api::profile-page.profile-page',
+        action: 'update',
+        params: { documentId: 'doc1', locale: 'es', data: { ...changes } }
+      },
+      () => save('es', changes)
+    )
+
+    const newName = mdxSubpath('flat-section', {
+      pathSlug: 'jane-doe',
       section: 'summit'
     })
     const mdxIn = (locale: string) =>
