@@ -97,8 +97,13 @@ It is now enforced in three places:
   through the document service, after the save has passed its checks, so its
   own checks and MDX lifecycles run. That save carries the slug and the
   shared fields the editor sent (`section`); without them Strapi's i18n would
-  copy the old section back. The slug is checked in the other locale, with
-  exactly what will be written there, before anything is written. As for any save,
+  copy the old section back. A Spanish rename writes no files of its own:
+  the English entry still holds the old slug then, and Strapi copies the
+  section only after the English save, so an export would write files under
+  the old slug and the new section, possibly over another entry's. The
+  English follow-up writes every locale. The slug is checked in the other
+  locale, with exactly what will be written there, before anything is
+  written. As for any save,
   an error that escapes a lifecycle hook later on rolls the database back but
   can leave the files that save already wrote. The flat-content exporter
   (FAQ, profile, report) does not throw: it logs a failed locale write, so the

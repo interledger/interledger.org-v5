@@ -647,8 +647,13 @@ original's (`localizes`); blog filenames may differ only in the date prefix.
   the whole entry for it (`isLocaleSlugFollowUp`); the slug checks still run.
   The flat-section export names every locale's file after the saved row's
   section, since Strapi copies a section change to the other locale only
-  after the export, from either language. The field stays
-  `localized: true`. ADR-004's Enforcement section explains why.
+  after the export, from either language. A Spanish rename exports nothing
+  itself (`isEnglishFollowUpPending`): the English follow-up writes every
+  locale, so no file gets the old slug with the new section. Deleting an
+  English blog post re-exports its translations without `localizes`, so they
+  stay, unrouted; pages and flat entries delete their translations' files.
+  The field stays `localized: true`. ADR-004's Enforcement section explains
+  why.
 - **Repo edits** are checked by `src/schemas/translationSlugs.ts`, run by
   `src/contentTranslationSlugs.test.ts` and by `pnpm sync:mdx`, which refuses
   a mismatched translation: synced, it would rename the English entry.
