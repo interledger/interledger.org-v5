@@ -478,6 +478,62 @@ describe('createBlogLifecycle — slug and date changes', () => {
     fs.rmSync(repoRoot, { recursive: true, force: true })
   })
 
+  /** Run one admin delete of `locale` through the delete hook. */
+  async function remove(locale: string) {
+    stubStrapi(locale)
+    const lifecycle = createBlogLifecycle({ outputDir })
+    const result = posts[locale]
+    delete posts[locale]
+    await lifecycle.afterDelete({
+      model: { singularName: 'foundation-blog-post' },
+      result
+    } as unknown as Parameters<typeof lifecycle.afterDelete>[0])
+  }
+
+  describe('deleting a locale', () => {
+    beforeEach(() => {
+      posts.es.pathSlug = 'test'
+    })
+
+    // INTORG-1394: a `localizes` naming the deleted post failed every PR's
+    // content check and the sync, until someone edited the file by hand.
+    it('unlinks the translation when the English post is deleted', async () => {
+      const en = seedFile('en', '2025-06-11-test')
+      const es = seedFile('es', '2025-06-11-test')
+      fs.writeFileSync(es, '---\npathSlug: /test/\nlocalizes: /test/\n---\n')
+
+      await remove('en')
+
+      expect(fs.existsSync(en)).toBe(false)
+      const raw = fs.readFileSync(es, 'utf8')
+      const { data } = matter(raw)
+      expect(data.localizes).toBeUndefined()
+      expect(data).toMatchObject({ title: 'Entrada', locale: 'es' })
+      // Written by the blog's own exporter, not re-serialized by gray-matter.
+      expect(raw).toContain('\ndate: 2025-06-11\n')
+    })
+
+    it('leaves the translation alone when it cannot be read', async () => {
+      const es = seedFile('es', '2025-06-11-test')
+      fs.writeFileSync(es, '---\nlocalizes: /test/\n---\n')
+      afterSave = { es: 'unread' }
+      saved = true
+
+      await remove('en')
+
+      expect(fs.readFileSync(es, 'utf8')).toBe('---\nlocalizes: /test/\n---\n')
+    })
+
+    it('finds the translation file once its English post is gone', async () => {
+      const es = seedFile('es', '2025-06-11-test')
+      delete posts.en
+
+      await remove('es')
+
+      expect(fs.existsSync(es)).toBe(false)
+    })
+  })
+
   it('moves every locale file when the English slug changes', async () => {
     const oldEn = seedFile('en', '2025-06-11-test')
     const oldEs = seedFile('es', '2025-06-11-test')

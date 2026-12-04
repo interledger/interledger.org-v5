@@ -524,6 +524,26 @@ export function createBlogLifecycle({ outputDir }: { outputDir: string }) {
   }
 
   /**
+   * Re-export each translation of a deleted English post. With no English
+   * post to name, the file drops `localizes` and the translation stays,
+   * unrouted, with its Strapi entry: a `localizes` naming a deleted post
+   * fails every content check and the sync. Re-exported rather than edited,
+   * so the file keeps the blog's own frontmatter format.
+   *
+   * The English post is already gone, so a failure here can't stop the
+   * delete. `writeBlogPost` has logged it, and the content check names the
+   * file.
+   */
+  async function unlinkTranslations(documentId: string): Promise<void> {
+    for (const locale of LOCALES) {
+      if (locale === defaultLang) continue
+      const post = logFetchFailure(await fetchBlogPost(documentId, locale))
+      if (!post) continue
+      await tryCatchAsync(() => writeBlogPost(post, undefined))
+    }
+  }
+
+  /**
    * Write the given locales of a moved post. When one write fails, delete the
    * files this call created before rethrowing: the error rolls the save back,
    * and those new names would otherwise sit beside the old files as
@@ -691,6 +711,7 @@ export function createBlogLifecycle({ outputDir }: { outputDir: string }) {
         post: { ...result, locale },
         englishSlug
       })
+      if (locale === defaultLang) await unlinkTranslations(result.documentId)
       const ctx: SyncContext = {
         slug: result.pathSlug,
         action: 'delete',
