@@ -176,7 +176,7 @@ describe('buildSectionEntryBreadcrumbs', () => {
   })
 
   // INTORG-1399: slug labels gave "Policy And Advocacy" and "Nextgen".
-  // The new Spanish strings are empty, so those crumbs use the English label.
+  // A Spanish string left empty falls back to the English label.
   it.each([
     [
       'policy-and-advocacy/informal-economy',
@@ -194,7 +194,7 @@ describe('buildSectionEntryBreadcrumbs', () => {
       'grant/call-for-papers/report',
       'foundation',
       ['Grants', 'Call for Papers'],
-      ['Subvenciones', 'Call for Papers']
+      ['Subvenciones', 'Convocatoria de ponencias']
     ],
     ['faq', 'hackathon', ['Hackathons'], ['Hackathons']]
   ] as const)(

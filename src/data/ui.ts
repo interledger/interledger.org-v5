@@ -468,7 +468,7 @@ export const ui = {
     'nav.developers': 'Desarrolladores',
     'nav.grants': 'Subvenciones',
     'breadcrumb.grant.fellowship': 'Becas',
-    'breadcrumb.grant.call_for_papers': '',
+    'breadcrumb.grant.call_for_papers': 'Convocatoria de ponencias',
     'breadcrumb.grant.education': '',
     'breadcrumb.grant.education.nextgen': '',
     'breadcrumb.grant.innovation': '',
