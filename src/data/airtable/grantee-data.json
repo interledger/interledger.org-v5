@@ -4912,6 +4912,7 @@
       "Start Month": "2026-09",
       "Country": "USA",
       "Project Leader": ["Daniel Mwesigwa"],
+      "Thematic Tag": ["Advocacy", "Financial Services", "Research"],
       "Total budget approved": 72000
     }
   },
@@ -4939,6 +4940,7 @@
       "Start Month": "2026-09",
       "Country": "Netherlands",
       "Project Leader": ["Nnanna Ijezie"],
+      "Thematic Tag": ["Advocacy", "Financial Services", "Research"],
       "Total budget approved": 72000
     }
   }
