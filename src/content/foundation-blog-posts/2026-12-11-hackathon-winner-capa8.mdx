@@ -46,7 +46,7 @@ We built on Open Payments because it is an open standard, which is exactly the p
 
 Everything starts with a real [GNAP grant](https://openpayments.dev/identity/grants/). A user approves an outgoing payment grant in their wallet, once, with a spending limit and a monthly renewal. We call it the root mandate, so keep that name in mind. From there, our Mandate Gateway carves out signed sub-mandates for people, devices and AI agents. Each one has its own limit and categories, and a branch can never spend more than its parent.<br /> 
 
-![](/uploads/img/original/image_0d5253ede2.png)
+![Tree diagram of a $300/month root payment mandate from Juan, split into three branches: María ($150/month), an Assistant agent ($40/week), and a Guardian agent ($0, can only restrict). Every payment goes straight from Juan's wallet to the merchant.](/uploads/img/original/image_0d5253ede2.png)
 
 _The mandate tree from our demo. Permissions only narrow as you go down the tree._
 
