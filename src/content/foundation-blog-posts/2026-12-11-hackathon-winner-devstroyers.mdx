@@ -50,22 +50,22 @@ The interface is a handful of short commands:
 
 ![image.png](/uploads/img/original/image_73acd5685c.png)
 
-The payer prepares a payment with `` `P <amount> <alias>` ``, Chasky answers with a four-digit confirmation code, and **nothing moves until that code comes back**. \`0\` cancels, \`1\` shows the last payment, \`9\` shows help. The long forms — \`PAGAR\`, \`CONFIRMAR\`, \`CANCELAR\`, \`ESTADO\`, \`AYUDA\` — keep working as compatible alternatives.
+The payer prepares a payment with `P <amount> <alias>`, Chasky answers with a four-digit confirmation code, and **nothing moves until that code comes back**. `0` cancels, `1` shows the last payment, `9` shows help. The long forms — `PAGAR`, `CONFIRMAR`, `CANCELAR`, `ESTADO`, `AYUDA` — keep working as compatible alternatives.
 
 Two details we are happy with. First, **recipients are addressed by alias only**: the SMS interface never shows, accepts or requires a phone number, so a payment request cannot leak the number of the person paying. Second, **the code is single-use**, expires in five minutes, allows a limited number of attempts and is stored only as a salted hash.
 
 ### **Under the hood**
 
-The backend is a Fastify + TypeScript service with a Next.js dashboard and PostgreSQL. It talks to wallets through Open Payments — GNAP grants, signed requests — and speaks SMS through a provider adapter: a single `` `SmsProvider`  ``contract, so the transport can be replaced without touching the payment logic.
+The backend is a Fastify + TypeScript service with a Next.js dashboard and PostgreSQL. It talks to wallets through Open Payments — GNAP grants, signed requests — and speaks SMS through a provider adapter: a single `SmsProvider` contract, so the transport can be replaced without touching the payment logic.
 
-That contract already paid for itself. The project ships two adapters: a \`mock\` provider that lets you exercise the entire flow locally with no credentials and no real messages, and [**Relayion**](https://relayion.com/docs), a real SMS provider whose adapter was contributed to the project by a teammate (more on that below). The Twilio adapter we used during the weekend was later retired in favour of Relayion — thanks to the interface, swapping providers touched the factory, not the payment logic.
+That contract already paid for itself. The project ships two adapters: a `mock` provider that lets you exercise the entire flow locally with no credentials and no real messages, and [**Relayion**](https://relayion.com/docs), a real SMS provider whose adapter was contributed to the project by a teammate (more on that below). The Twilio adapter we used during the weekend was later retired in favour of Relayion — thanks to the interface, swapping providers touched the factory, not the payment logic.
 
 In the payment path:
 
 - **Keys stay server-side**. The phone never holds a credential; the backend signs the requests to the wallet.
-- **Grants are limited permissions**. Moving money requires an outgoing-payment grant the account owner approved, with a spending limit. A grant can carry a repeating budget window (\`limits.interval\`) for monthly allowances.
-- **Access tokens rotate before they expire**. The backend schedules a rotation at T-120s and stores the new token. When a token is already dead, the grant is marked \`requires_reconsent\` — an explicit state, never a silent failure and never a silent retry.
-- **Webhooks are verified against the raw body**. The provider's HMAC-SHA256 signature is checked over the bytes that actually arrived, with a constant-time comparison, and only \`inbound\` events are accepted.
+- **Grants are limited permissions**. Moving money requires an outgoing-payment grant the account owner approved, with a spending limit. A grant can carry a repeating budget window (`limits.interval`) for monthly allowances.
+- **Access tokens rotate before they expire**. The backend schedules a rotation at T-120s and stores the new token. When a token is already dead, the grant is marked `requires_reconsent` — an explicit state, never a silent failure and never a silent retry.
+- **Webhooks are verified against the raw body**. The provider's HMAC-SHA256 signature is checked over the bytes that actually arrived, with a constant-time comparison, and only `inbound` events are accepted.
 - **Confirmation is atomic**. The pending payment is claimed with a conditional update, so repeating the code — or a duplicate arriving concurrently — never debits twice.
 
 <br />
@@ -88,7 +88,7 @@ The breakthrough came from a teammate, @Another-DevX, who shared a repository th
 
 The same lesson reappeared in the way the team worked. We trusted each other's expertise without needing to agree on everything, and that trust produced a real flow: each contribution unblocked the next, and nobody had to solve every problem in the same way.
 
-We also arrived with an open question about where AI agents and chatbots belong in a build like this. Two days later we had a practical answer, and we did not leave it in a drawer: the project ships an \`AI_USAGE.md\` and a \`prompts/\` log that satisfy the hackathon's AI policy — every tool we used, what it was used for, and what it cost. It changed how we approached development, and it made it more important to understand how people, tools and different forms of intelligence work with each other. Which is, in the end, the same thing we learned from one another.
+We also arrived with an open question about where AI agents and chatbots belong in a build like this. Two days later we had a practical answer, and we did not leave it in a drawer: the project ships an `AI_USAGE.md` and a `prompts/` log that satisfy the hackathon's AI policy — every tool we used, what it was used for, and what it cost. It changed how we approached development, and it made it more important to understand how people, tools and different forms of intelligence work with each other. Which is, in the end, the same thing we learned from one another.
 
 ### **Winning The Community Award**
 
@@ -120,8 +120,8 @@ Before any of it carries real money, four things need testing rather than assumi
 - [**Repository**](https://github.com/Noisk8/Chasky)
 - [**Live demo**](https://frontend-production-ea71.up.railway.app/)
 - [**Demo video**](https://www.youtube.com/watch?v=jM8o0tNt7ao)
-- **Pitch deck (PDF)**: \`presentacion/Chasky — SMS Open Payments · Pitch Deck.pdf\` (in the repository)
-- **Docs**: SMS commands · Relayion adapter · Grants · Test Wallet (in \`backend/docs/\`)
+- **Pitch deck (PDF)**: presentacion/Chasky — SMS Open Payments · Pitch Deck.pdf (in the repository)
+- **Docs**: SMS commands · Relayion adapter · Grants · Test Wallet (in `backend/docs/`)
 
 <br />
 
