@@ -167,6 +167,12 @@ export {
   paginatePodcastEpisodesByTerm
 } from './main/podcastPagination'
 export { getBlogSearchIndex, type BlogSearchEntry } from './main/blogSearch'
+export {
+  BLOG_RSS_PATH,
+  BLOG_RSS_TITLE,
+  getBlogRssFeed,
+  toBlogRssItem
+} from './main/blogRss'
 
 // Main site: Publish gate (future-dated and draft content is hidden on production only)
 export {
