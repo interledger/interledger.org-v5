@@ -104,6 +104,24 @@
     }
   },
   {
+    "id": "recNPVYcvjl1Y2zb0",
+    "createdTime": "2026-05-28T20:31:38.000Z",
+    "fields": {
+      "Project Name": "Akshat Sharma - Money Without Borders Lab for Open Payments",
+      "Secondary Grant Program Name": "Local Impact Mini Grant",
+      "Year": "2026",
+      "Start Month": "2026-05",
+      "Country": "India",
+      "Project Leader": ["Akshat Sharma"],
+      "Thematic Tag": ["Convening", "Financial Services", "Community"],
+      "Project Description": "This initiative, Money Without Borders Lab for Open Payments, is designed to move people from curiosity to creation in the world of open payments, while also creating a continuous feedback loop between the community and the ecosystem.\n\nAt its core, the project transforms a global open-source conference opportunity into a hands-on community learning and building experience. Through our accepted talk and exhibition booth at COSCUP, I will represent the Interledger Foundation and create an interactive space where participants don’t just hear about Open Payments, but they experience them.\n",
+      "Total budget approved": 2000,
+      "Project Links": [
+        "https://community.interledger.org/akshat_472/money-without-borders-lab-for-open-payments-ilf-local-impact-grant-final-report-2n03"
+      ]
+    }
+  },
+  {
     "id": "rec3XMzPpGsAZuasR",
     "createdTime": "2020-09-15T22:53:57.000Z",
     "fields": {
@@ -1057,6 +1075,21 @@
       ],
       "Project Description": "Financial Inclusion at the Margins: Forcibly Displaced Persons,\nGender gaps and the Potential of Open Payment Interoperability in Nigeria. This paper draws on a 2024 CBN-led diagnostic survey across seven states (Adamawa, Borno, Benue, Cross River, Katsina, Yobe, and Zamfara)—where over 60% of IDPs reside—to examine financial inclusion among IDPs in camps, IDPs in host communities, refugees, and local residents. Though the current National Financial Inclusion Strategy (NFIS) (2021–2024) does not explicitly target forcibly displaced persons (FDPs), its emphasis on underserved regions, KYC constraints, and non-bank delivery channels aligns with many of their barriers. The diagnostic lays the foundation for FDP inclusion in Nigeria's upcoming NFIS strategy, highlighting that without intentional targeting, FDPs—especially women and rural dwellers—will remain structurally excluded.\n",
       "Total budget approved": 5000
+    }
+  },
+  {
+    "id": "rec3vnUyyWngIwqdJ",
+    "createdTime": "2026-05-14T17:09:28.000Z",
+    "fields": {
+      "Project Name": "Chris Wood",
+      "Secondary Grant Program Name": "Software Development Kits",
+      "Year": "2026",
+      "Start Month": "2026-05",
+      "Country": "United Kingdom",
+      "Project Leader": ["Chris Wood"],
+      "Thematic Tag": ["Software"],
+      "Project Description": "Grant Negotiation and Authorization Protocol (GNAP) provides a dynamic approach to grant selection that provides significant benefits over existing grant selection mechanism used in OAuth and OpenID Connect, and currently at the heart of industry standardization initiatives such as open banking and open finance. \n",
+      "Total budget approved": 20000
     }
   },
   {
@@ -2045,6 +2078,21 @@
       "Project Links": [
         "https://community.interledger.org/patrickrahy/kults-ilp-open-source-digital-wallet-final-grant-report-2-3mn2"
       ]
+    }
+  },
+  {
+    "id": "recaLD9rVJNYPDoHh",
+    "createdTime": "2026-05-14T17:09:09.000Z",
+    "fields": {
+      "Project Name": "Henry Andrews",
+      "Secondary Grant Program Name": "Software Development Kits",
+      "Year": "2026",
+      "Start Month": "2026-05",
+      "Country": "United States",
+      "Project Leader": ["Henry Andrews"],
+      "Thematic Tag": ["Software"],
+      "Project Description": "GNAP Security Scheme to the forthcoming OpenAPI Specification (OAS) 3.3 release in a way that support full automation (via SDK generation or AI agents) of authentication and authorization.\n",
+      "Total budget approved": 25000
     }
   },
   {
@@ -4750,6 +4798,21 @@
     }
   },
   {
+    "id": "recti2xvm1HG7mx5E",
+    "createdTime": "2026-05-14T17:09:42.000Z",
+    "fields": {
+      "Project Name": "Vincent Biret - Arazzo dotnet library",
+      "Secondary Grant Program Name": "Software Development Kits",
+      "Year": "2026",
+      "Start Month": "2026-06",
+      "Country": "Canada",
+      "Project Leader": ["Vincent Biret"],
+      "Thematic Tag": ["Software", "OpenSource"],
+      "Project Description": "A dotnet library to parse, serialize, and provide an object model for the Arazzo documents. This library would be built on the same patterns and some of the infrastructure provided by Microsoft.OpenAPI, the library that kiota uses to parse OpenAPI descriptions, which would enable a consistent experience for developers working on those concepts.\n",
+      "Total budget approved": 7000
+    }
+  },
+  {
     "id": "rectB3DtqydsobW47",
     "createdTime": "2025-08-11T15:27:35.000Z",
     "fields": {
@@ -4902,6 +4965,24 @@
     }
   },
   {
+    "id": "rec1Llf8pwePDmyZf",
+    "createdTime": "2026-08-05T18:07:16.000Z",
+    "fields": {
+      "Project Name": "Andrea Peruffo - Ruby Language Support for Kiota",
+      "Secondary Grant Program Name": "Software Development Kits",
+      "Year": "2026",
+      "Start Month": "2026-08",
+      "Country": "Portugal",
+      "Project Leader": ["Andrea Peruffo"],
+      "Thematic Tag": ["OpenSource", "Software"],
+      "Project Description": "The Kiota Ruby generator is classified as Experimental. Its basic\nintegration test is broken, it has 15 test suppressions (more than all other languages combined), and all runtime gems are pre-1.0. I propose to bring it to Preview quality.\n",
+      "Total budget approved": 25000,
+      "Project Links": [
+        "https://community.interledger.org/andreatp/ruby-language-support-for-kiota-ilf-grant-final-report-14hp"
+      ]
+    }
+  },
+  {
     "id": "recN15fbPjBkcHYS0",
     "createdTime": "2026-09-29T18:32:01.000Z",
     "fields": {
@@ -4941,6 +5022,36 @@
       "Project Leader": ["Nnanna Ijezie"],
       "Thematic Tag": ["Advocacy", "Financial Services", "Research"],
       "Total budget approved": 72000
+    }
+  },
+  {
+    "id": "recROMl7XyuPeQU8P",
+    "createdTime": "2026-11-18T18:00:55.000Z",
+    "fields": {
+      "Project Name": "The Refugee Investement Network",
+      "Secondary Grant Program Name": "Policy Activation Grant",
+      "Year": "2026",
+      "Start Month": "2026-12",
+      "Country": "USA",
+      "Project Leader": ["Alex  Theran"],
+      "Thematic Tag": ["Advocacy", "Research", "Financial Services"],
+      "Project Description": "For a Venezuelan entrepreneur in Colombia, getting paid digitally should not depend on whether their identity document fits a payment system’s design. The Refugee Investment Network’s project brings entrepreneurs’ experiences into conversations about Bre-B and Open Finance, producing practical recommendations to help payment providers and policymakers make digital payments work for more merchants.\n",
+      "Total budget approved": 35000
+    }
+  },
+  {
+    "id": "rec8Gx1mV7eQwQwzl",
+    "createdTime": "2026-12-01T15:15:01.000Z",
+    "fields": {
+      "Project Name": "Fundacion Karisma",
+      "Secondary Grant Program Name": "Policy Activation Grant",
+      "Year": "2026",
+      "Start Month": "2026-12",
+      "Country": "Colombia",
+      "Project Leader": ["Juan Diego  Castañeda Gómez"],
+      "Thematic Tag": ["Advocacy", "Financial Services", "Research"],
+      "Project Description": "Fundación Karisma will design, apply and publish the first Transparency Index for digital financial services in Colombia. It will assess 6 to 10 wallets, digital banks, payment providers and fintech lenders supervised by the SFC and the SIC on pricing and terms, complaints and redress, data practices, fraud response and accessibility, and publish results, method and evidence, with a right of reply for every provider. Results and method will be in Spanish and English.\n",
+      "Total budget approved": 30000
     }
   }
 ]
