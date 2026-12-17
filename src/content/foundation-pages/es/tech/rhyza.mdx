@@ -1,0 +1,93 @@
+---
+pathSlug: '/tech/rhyza/'
+title: 'Rhyza'
+description: 'Software gratuito y de código abierto que permite a bancos, cooperativas de crédito y proveedores de billeteras digitales utilizar Interledger y Open Payments en su propia infraestructura.'
+locale: 'es'
+heroTitle: 'Rhyza'
+heroImage: '/uploads/img/original/beyond_access_innovation_at_the_edges_301_c701987994.jpg'
+heroImageAlt: 'Max, gerente de ingeniería de Rhyza, habla sobre Rhyza en el escenario.'
+heroImageBlur: 'data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwBACdASoUAA0APu1iqU2ppaOiMAgBMB2JaACdMoMuun/u4ACiI8ODrmP/Flv5fQAA/iV5nwExbwVGOTXvaqZYw5Wcx/FY0KDx7DR21CrmfQoK5u/+kUfZpthwrg7/kcjlNEjYIK76agIxJhUPhrRgK8xntHtZuDL4oMsDG3Uh4QoNQAA='
+heroCtas:
+  - text: 'Hable con nuestro equipo de integración'
+    link: '/es/contact/'
+heroDescription: 'Software gratuito y de código abierto que permite a los proveedores de servicios financieros utilizar Interledger y Open Payments en su propia infraestructura.'
+localizes: '/tech/rhyza/'
+---
+
+<Paragraph>
+
+**Status: Versión alfa disponible para desarrollo y pruebas.**
+
+De forma habitual, cada nuevo socio de pagos requiere otra integración a medida, con acuerdos técnicos y operativos que hay que establecer y mantener. Con Rhyza, su institución dispone de un único punto de conexión de código abierto. Rhyza funciona en su propia infraestructura, junto con el libro mayor, las cuentas y el proveedor de identidad que ya utiliza, y le permite conectarse a dos estándares abiertos. Con Interledger, su institución puede conectarse directamente con instituciones asociadas e intercambiar pagos entre distintos países y monedas. Con Open Payments, las aplicaciones de terceros, como las tiendas en línea, pueden solicitar pagos desde las cuentas de sus clientes. Cada cliente aprueba la solicitud en su propia institución.
+
+</Paragraph>
+
+<CardGrid intro={{"heading":"Qué permite hacer Rhyza"}} ariaLabel="Funciones de Rhyza" variant="Info" columns="Two">
+<InfoCard heading="Ofrezca Open Payments a sus clientes. ">
+
+Open Payments ofrece a las aplicaciones de terceros, como las tiendas en línea, un método estándar para solicitar pagos desde las cuentas de sus clientes. Rhyza ejecuta los servicios de Open Payments por usted. Cuando una aplicación envía una solicitud, sus sistemas reciben una notificación y el cliente la aprueba a través del proveedor de identidad de su institución. De este modo, usted conserva la relación con el cliente.
+
+</InfoCard>
+<InfoCard heading="Abra nuevos corredores de pago. ">
+
+Las instituciones que utilizan Rhyza pueden interconectarse a través de Interledger y transferir dinero entre sus clientes en distintas monedas sin necesidad de crear integraciones a medida. Rhyza no se encarga de la liquidación. Las instituciones pueden liquidar sus operaciones entre sí de la forma que mejor se adapte a su relación. 
+
+<br />
+
+</InfoCard>
+<InfoCard heading="Mantenga el control.">
+
+Su propio equipo instala y opera Rhyza en el entorno de su institución. Sus sistemas gestionan todos los recursos de la instancia mediante una API REST de administración. Los webhooks notifican los eventos en cuanto se producen para que usted pueda aprobar o cancelar las solicitudes de pago según sus propios criterios. El software es gratuito, no se cobran derechos de licencia y su equipo puede auditar el código abierto.
+
+</InfoCard>
+<InfoCard heading="Amplíe la capacidad sin reconstruir el sistema.">
+
+Rhyza consta de varios microservicios que pueden ampliar su capacidad de forma independiente. En conjunto ofrecen varias API para el acceso directo a ILP, el uso de Open Payments y la administración del sistema. A medida que se incorporen instituciones asociadas y se conecten más aplicaciones, podrá aumentar la capacidad donde haya demanda sin tener que rediseñar todo el sistema. <br />
+
+</InfoCard>
+</CardGrid>
+
+<CtaStrip color="green" heading="La nueva generación de Rafiki" primaryButtonText="Más información sobre Rafiki" primaryButtonLink="/tech/rafiki/">
+
+Rhyza es la nueva generación de Rafiki. Conserva la finalidad de Rafiki. A partir de lo aprendido durante sus implementaciones, rediseñamos la arquitectura para admitir redes más grandes y un mayor número de aplicaciones conectadas. En 2026, Rafiki recibió el reconocimiento de bien público digital. Rhyza mantiene el mismo compromiso con una infraestructura abierta y de libre acceso.
+
+</CtaStrip>
+
+<Paragraph>
+
+## Diseñado para instituciones reguladas
+
+Rhyza está destinado a bancos, cooperativas de crédito, proveedores de billeteras digitales y de dinero móvil, y otros proveedores de servicios financieros sujetos a regulación. Su institución seguirá a cargo de conocer al cliente (KYC), prevenir el lavado de dinero y el financiamiento del terrorismo (AML/CFT), verificar las listas de sanciones y prevenir el fraude, como lo hace hoy.
+
+## Financiamiento y apoyo para la integración
+
+Rhyza ya está disponible en versión alfa para desarrollo y pruebas. Es un buen momento para comenzar a planificar la integración. Nuestro equipo de integración puede explicarle la arquitectura y ayudarlo a definir el alcance de la implementación según los sistemas de los que ya dispone. A través de Digital Financial Services Grant, Interledger Foundation también ofrece financiamiento a proveedores de servicios financieros que estén en condiciones de implementar Rhyza. Ya se pueden presentar [solicitudes para Digital Financial Services Grant](/es/grant/innovation/financial-services/). 
+
+## Cómo funciona la integración
+
+Rhyza se diseñó para adaptarse a los sistemas que ya utiliza su institución. Por lo general, la integración consta de tres pasos.
+
+1. **Evalúe la integración**. Ejecute la integración de Rhyza en un entorno de prueba con el apoyo del equipo de integración de Interledger. 
+2. **Implemente Rhyza**. Ejecute en su entorno las imágenes de contenedor publicadas de Rhyza. Un operador de Kubernetes se encarga del despliegue, el ajuste de capacidad y la conciliación del estado del sistema.
+3. **Conecte sus sistemas**. Conecte sus sistemas a la API REST de administración para gestionar la instancia y configure un receptor de webhooks que responda a los eventos de Rhyza.
+4. **Habilite la aprobación de pagos por parte de los clientes**. Conecte los servicios de sus proveedores de identidad y de cambio de divisas para que los clientes puedan aprobar los pagos que soliciten aplicaciones de terceros.
+
+Encontrará la guía de integración completa y la documentación de referencia de la API en [https://docs.rhyza.dev](https://docs.rhyza.dev/es/).
+
+</Paragraph>
+
+<CtaButtons
+  buttons={[
+    {
+      text: 'Programe una reunión sobre la integración',
+      link: '/es/contact/',
+      style: 'primary'
+    },
+    {
+      text: 'Consulte la documentación',
+      link: 'https://docs.rhyza.dev/es/',
+      style: 'secondary',
+      external: true
+    }
+  ]}
+/>
