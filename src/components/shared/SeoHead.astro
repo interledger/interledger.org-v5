@@ -1,6 +1,6 @@
 ---
 import type { HreflangMeta } from '@/utils'
-import { formatDocumentTitle } from '@/utils'
+import { BLOG_RSS_PATH, BLOG_RSS_TITLE, formatDocumentTitle } from '@/utils'
 
 interface Props {
   title?: string
@@ -70,6 +70,7 @@ const resolvedDescription =
 const resolvedOgImageAlt = ogImageAlt ?? (title ? title : siteName)
 
 const logoUrl = new URL('/img/logo-interledger.svg', site).href
+const blogRssUrl = new URL(BLOG_RSS_PATH, site).href
 
 const isArticle = ogType === 'article'
 
@@ -156,4 +157,10 @@ const jsonLd = JSON.stringify({
   <link rel="alternate" hreflang={locale} href={url} />
 ))}
 {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={BLOG_RSS_TITLE}
+  href={blogRssUrl}
+/>
 <script type="application/ld+json" set:html={jsonLd} />
