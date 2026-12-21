@@ -1632,6 +1632,22 @@
     "logo": null
   },
   {
+    "id": "recNFDcuGUxghiMZJ",
+    "name": "Fundación Karisma",
+    "slug": "fundacion-karisma",
+    "granteeType": "Organisation",
+    "formerlyKnownAs": null,
+    "description": null,
+    "country": "Colombia",
+    "website": null,
+    "socialWeb": null,
+    "twitter": null,
+    "linkedIn": null,
+    "bluesky": null,
+    "grantIds": ["rec8Gx1mV7eQwQwzl"],
+    "logo": null
+  },
+  {
     "id": "reczsMJQDuJhwwg5U",
     "name": "Future of the Browser",
     "slug": "future-of-the-browser",
@@ -3101,6 +3117,22 @@
     "linkedIn": null,
     "bluesky": null,
     "grantIds": ["rec1vlQjguh0Uce8W", "recdF13LyF1mKXwzS"],
+    "logo": null
+  },
+  {
+    "id": "rec3Hg30iMeuYJVc5",
+    "name": "Refugee Investment Network",
+    "slug": "refugee-investment-network",
+    "granteeType": "Organisation",
+    "formerlyKnownAs": null,
+    "description": null,
+    "country": "United States",
+    "website": null,
+    "socialWeb": null,
+    "twitter": null,
+    "linkedIn": null,
+    "bluesky": null,
+    "grantIds": ["recROMl7XyuPeQU8P"],
     "logo": null
   },
   {
