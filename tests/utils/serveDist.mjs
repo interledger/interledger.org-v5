@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
 const DIST_DIR = 'dist'
-const port = process.env.E2E_PORT ?? '1103'
+const port = process.env.E2E_PORT ?? '1104'
 
 if (!existsSync(`${DIST_DIR}/index.html`)) {
   console.error(

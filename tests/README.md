@@ -26,7 +26,7 @@ pnpm run test:e2e
 
 Run the build again after you change `src/` or content. The tests do not rebuild, so an old build gives old results.
 
-Playwright starts `tests/utils/serveDist.mjs` on **port 1103**. The script serves `dist/` through `netlify dev`, so the tests see what Netlify does:
+Playwright starts `tests/utils/serveDist.mjs` on **port 1104**. The port is not 1103, so a running `pnpm start` dev server is never reused by mistake. The script serves `dist/` through `netlify dev`, so the tests see what Netlify does:
 
 - `_redirects` rules apply, including the rules Astro adds.
 - A missing page returns HTTP 404 and shows the custom 404 page.
@@ -52,7 +52,7 @@ pnpm exec playwright test tests/e2e/baseline.spec.ts
 pnpm exec playwright test -g "404"
 ```
 
-If a server is already running at `http://localhost:1103`, local runs reuse it (`reuseExistingServer`). In CI a fresh server is always started.
+If a server is already running at `http://localhost:1104`, local runs reuse it (`reuseExistingServer`). In CI a fresh server is always started.
 
 ## Browsers and CI
 

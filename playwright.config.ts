@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 1103
+// Not 1103: `pnpm start` runs astro dev there, and a local run would reuse it
+// and test src/ instead of dist/.
+const PORT = 1104
 const BASE_URL = `http://localhost:${PORT}`
 const isCI = !!process.env.CI
 
