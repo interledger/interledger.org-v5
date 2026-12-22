@@ -1577,6 +1577,10 @@ async function configureFieldLabels(strapi: StrapiInstance) {
     },
     'blocks.faq': {
       intro: 'Intro',
+      ctaText: 'Button Text',
+      ctaLink: 'Button Link',
+      ctaExternal: 'External Link',
+      ctaDocument: 'Document Download',
       items: 'Questions'
     },
     'blocks.faq-item': {
@@ -1921,6 +1925,15 @@ async function configureFieldLabels(strapi: StrapiInstance) {
     },
     'navigation.menu-group': {
       href: LINK_FIELD_DESCRIPTION
+    },
+    'blocks.faq': {
+      intro:
+        'Required: a heading and a description. They show beside the questions on desktop and above them on mobile.',
+      ctaText:
+        'Optional button under the intro. Set both text and link, or neither.',
+      ctaLink: LINK_FIELD_DESCRIPTION,
+      ctaExternal: EXTERNAL_FLAG_DESCRIPTION,
+      ctaDocument: DOCUMENT_FLAG_DESCRIPTION
     },
     'blocks.grant-faq-section': {
       ctaLink: LINK_FIELD_DESCRIPTION,
@@ -2337,6 +2350,14 @@ async function configureLayouts(strapi: StrapiInstance) {
     ],
     'blocks.faq': [
       [{ name: 'intro', size: 12 }],
+      [
+        { name: 'ctaText', size: 6 },
+        { name: 'ctaLink', size: 6 }
+      ],
+      [
+        { name: 'ctaExternal', size: 6 },
+        { name: 'ctaDocument', size: 6 }
+      ],
       [{ name: 'items', size: 12 }]
     ],
     'blocks.number-tiles': [

@@ -39,6 +39,30 @@ describe('Faq handler', () => {
     })
   })
 
+  it('parses the button props', async () => {
+    const blocks = await parseMdxToBlocks(
+      faq(
+        [item('What is it?')],
+        ' ctaText="Apply" ctaLink="https://example.com/" ctaExternal={true} ctaDocument={false}'
+      ),
+      ctx
+    )
+
+    expect(blocks[0]).toMatchObject({
+      ctaText: 'Apply',
+      ctaLink: 'https://example.com/',
+      ctaExternal: true,
+      ctaDocument: false
+    })
+  })
+
+  it('leaves out button props the MDX does not set', async () => {
+    const blocks = await parseMdxToBlocks(faq([item('What is it?')]), ctx)
+
+    for (const prop of ['ctaText', 'ctaLink', 'ctaExternal', 'ctaDocument'])
+      expect(blocks[0]).not.toHaveProperty(prop)
+  })
+
   it('parses multiple questions, preserving order', async () => {
     const blocks = await parseMdxToBlocks(
       faq([item('First'), item('Second'), item('Third')]),

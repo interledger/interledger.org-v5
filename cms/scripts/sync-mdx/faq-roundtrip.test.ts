@@ -7,11 +7,15 @@ import './faqHandler'
 
 const enCtx: ParserContext = { locale: 'en' }
 const esCtx: ParserContext = { locale: 'es' }
+const INTRO = { heading: 'Questions', description: 'Before you apply.' }
 
 describe('Faq round-trip (serialize → parse)', () => {
   it('round-trips a block with an intro and one question (en)', async () => {
     const original = {
-      intro: { heading: 'About the Interledger Foundation' },
+      intro: {
+        heading: 'About the Interledger Foundation',
+        description: 'The basics.'
+      },
       items: [
         {
           question: 'What is the Interledger Foundation?',
@@ -27,7 +31,10 @@ describe('Faq round-trip (serialize → parse)', () => {
 
   it('round-trips a block with an intro and one question (es)', async () => {
     const original = {
-      intro: { heading: 'Sobre la Fundación Interledger' },
+      intro: {
+        heading: 'Sobre la Fundación Interledger',
+        description: 'Lo básico.'
+      },
       items: [
         {
           question: '¿Qué es la Fundación Interledger?',
@@ -41,15 +48,34 @@ describe('Faq round-trip (serialize → parse)', () => {
     expect(blocks).toEqual([{ __component: 'blocks.faq', ...original }])
   })
 
-  it('round-trips a block with no intro', async () => {
+  it('round-trips a button with both flags unset', async () => {
     const original = {
+      intro: INTRO,
+      ctaText: 'Read the guide',
+      ctaLink: '/grant/guide/',
       items: [{ question: 'Do I need a team?', answer: 'No.' }]
     }
 
     const blocks = await parseMdxToBlocks(serialize(original), enCtx)
 
     expect(blocks).toEqual([{ __component: 'blocks.faq', ...original }])
-    expect(blocks[0]).not.toHaveProperty('intro')
+    expect(blocks[0]).not.toHaveProperty('ctaExternal')
+  })
+
+  it('round-trips the external and document flags', async () => {
+    for (const flags of [{ ctaExternal: true }, { ctaDocument: true }]) {
+      const original = {
+        intro: INTRO,
+        ctaText: 'Go "there"',
+        ctaLink: 'https://example.com/a?b=1&c=2',
+        ...flags,
+        items: [{ question: 'Do I need a team?', answer: 'No.' }]
+      }
+
+      const blocks = await parseMdxToBlocks(serialize(original), enCtx)
+
+      expect(blocks).toEqual([{ __component: 'blocks.faq', ...original }])
+    }
   })
 
   it('round-trips a full intro', async () => {
@@ -69,7 +95,7 @@ describe('Faq round-trip (serialize → parse)', () => {
 
   it('round-trips multiple questions, preserving order', async () => {
     const original = {
-      intro: { heading: 'Attending' },
+      intro: { heading: 'Attending', description: 'Plan your visit.' },
       items: [
         { question: 'Who should attend?', answer: 'Anyone building payments.' },
         { question: 'Are stipends available?', answer: 'A limited number.' },
@@ -84,6 +110,7 @@ describe('Faq round-trip (serialize → parse)', () => {
 
   it('preserves brace-escaped content through a round-trip', async () => {
     const original = {
+      intro: INTRO,
       items: [{ question: 'Templating?', answer: 'Use {tokens} wisely.' }]
     }
 
@@ -95,7 +122,7 @@ describe('Faq round-trip (serialize → parse)', () => {
 
   it('round-trips attribute values with quotes, ampersands and angle brackets', async () => {
     const original = {
-      intro: { heading: 'A & B' },
+      intro: { heading: 'A & B', description: 'C & D' },
       items: [
         {
           question: 'Is it "free" & <open>?',
@@ -111,6 +138,7 @@ describe('Faq round-trip (serialize → parse)', () => {
 
   it('round-trips a markdown link in the answer', async () => {
     const original = {
+      intro: INTRO,
       items: [
         {
           question: 'Where do I apply?',
@@ -131,6 +159,7 @@ describe('Faq round-trip (serialize → parse)', () => {
   // uses the same remark-mdx machinery as the build, so it catches it here.
   it('round-trips an answer ending in a list', async () => {
     const original = {
+      intro: INTRO,
       items: [
         {
           question: 'What is the Interledger Foundation?',
@@ -148,6 +177,7 @@ describe('Faq round-trip (serialize → parse)', () => {
 
   it('round-trips an answer that is nothing but a list', async () => {
     const original = {
+      intro: INTRO,
       items: [
         { question: 'Which programmes?', answer: '- Education\n- Innovation' }
       ]
@@ -160,6 +190,7 @@ describe('Faq round-trip (serialize → parse)', () => {
 
   it('round-trips an answer ending in a numbered list', async () => {
     const original = {
+      intro: INTRO,
       items: [
         {
           question: 'What are the steps?',

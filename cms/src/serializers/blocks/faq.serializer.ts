@@ -2,6 +2,7 @@ import { escDouble as esc, escMdxBraces } from '../shared'
 import {
   SerializerFieldError,
   ckeditorFieldToCompiledMarkdown,
+  hasConflictingCtaFlags,
   serializeIntroProp,
   type BlockIntroInput,
   type FieldError
@@ -14,7 +15,67 @@ interface FaqItem {
 
 interface FaqBlock {
   intro?: BlockIntroInput | null
+  ctaText?: string | null
+  ctaLink?: string | null
+  ctaExternal?: boolean | null
+  ctaDocument?: boolean | null
   items?: FaqItem[]
+}
+
+function trimmedOrNull(value: string | null | undefined): string | null {
+  return value?.trim() || null
+}
+
+/**
+ * The block renders as the FAQ split (INTORG-1477), whose left column is the
+ * intro: it needs a heading and a description, like the grant page's FAQ.
+ */
+function validateFaqIntro(intro: BlockIntroInput | null | undefined) {
+  const fieldErrors: FieldError[] = []
+  if (!trimmedOrNull(intro?.heading))
+    fieldErrors.push({
+      message: 'FAQ block is missing its intro heading',
+      path: ['intro', 'heading']
+    })
+  if (!trimmedOrNull(intro?.description))
+    fieldErrors.push({
+      message: 'FAQ block is missing its intro description',
+      path: ['intro', 'description']
+    })
+  return fieldErrors
+}
+
+/**
+ * The button is optional, but half of one is not: a label with no link is
+ * dead and a link with no label is unreadable. Same rules as the grant
+ * page's FAQ section (`validateGrantPageFaqSection`).
+ */
+function validateFaqCta(block: FaqBlock): FieldError[] {
+  const text = trimmedOrNull(block.ctaText)
+  const link = trimmedOrNull(block.ctaLink)
+  const fieldErrors: FieldError[] = []
+  if (text && !link)
+    fieldErrors.push({
+      message: 'FAQ block: Button Link is required when Button Text is set',
+      path: ['ctaLink']
+    })
+  if (link && !text)
+    fieldErrors.push({
+      message: 'FAQ block: Button Text is required when Button Link is set',
+      path: ['ctaText']
+    })
+  if (
+    hasConflictingCtaFlags({
+      external: Boolean(block.ctaExternal),
+      document: Boolean(block.ctaDocument)
+    })
+  )
+    fieldErrors.push({
+      message:
+        'FAQ block: Pick either External Link or Document Download, not both',
+      path: ['ctaDocument']
+    })
+  return fieldErrors
 }
 
 /**
@@ -40,22 +101,40 @@ function validateFaqItem(item: FaqItem, index: number): FieldError[] {
 }
 
 /**
- * Validate the whole block. Returns every failing field across the block and
- * all of its questions, so an editor can fix everything in one pass.
- * The intro (and the legacy `heading`) are optional and not checked.
+ * Validate the whole block. Returns every failing field across the intro,
+ * the button and all of the questions, so an editor can fix everything in
+ * one pass.
  */
 function validateFaq(block: FaqBlock): FieldError[] {
   // Strapi's `required`/`min` constraints aren't enforced at save time
-  if (!Array.isArray(block.items) || block.items.length === 0) {
-    return [
-      {
-        message: 'FAQ block requires at least one question',
-        path: ['items']
-      }
-    ]
-  }
+  const itemErrors =
+    !Array.isArray(block.items) || block.items.length === 0
+      ? [
+          {
+            message: 'FAQ block requires at least one question',
+            path: ['items']
+          }
+        ]
+      : block.items.flatMap(validateFaqItem)
 
-  return block.items.flatMap(validateFaqItem)
+  return [
+    ...validateFaqIntro(block.intro),
+    ...validateFaqCta(block),
+    ...itemErrors
+  ]
+}
+
+/** ` ctaText="…" ctaLink="…"` plus the flags, or nothing without a button. */
+function serializeCtaProps(block: FaqBlock): string {
+  const text = trimmedOrNull(block.ctaText)
+  const link = trimmedOrNull(block.ctaLink)
+  if (!text || !link) return ''
+  return [
+    ` ctaText="${esc(text)}"`,
+    ` ctaLink="${esc(link)}"`,
+    block.ctaExternal ? ' ctaExternal={true}' : '',
+    block.ctaDocument ? ' ctaDocument={true}' : ''
+  ].join('')
 }
 
 export function serialize(block: FaqBlock): string {
@@ -64,6 +143,7 @@ export function serialize(block: FaqBlock): string {
 
   // Validation above guarantees items and their fields are present from here on.
   const introAttr = serializeIntroProp(block.intro)
+  const ctaAttrs = serializeCtaProps(block)
 
   const items = block.items.map((item) => {
     // `answer` is a CKEditor field: usually already markdown, but convert
@@ -79,5 +159,5 @@ export function serialize(block: FaqBlock): string {
     return `<FaqItem question="${esc(item.question.trim())}">\n\n${answer}\n\n</FaqItem>`
   })
 
-  return `<Faq${introAttr}>\n\n${items.join('\n\n')}\n\n</Faq>`
+  return `<Faq${introAttr}${ctaAttrs}>\n\n${items.join('\n\n')}\n\n</Faq>`
 }

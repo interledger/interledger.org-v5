@@ -40,7 +40,8 @@ function previewComponentFiles(): Map<string, string> {
  * count a component that only renders an intro block as one of its children.
  */
 const RENDERED_BY: Readonly<Record<string, string>> = {
-  'ProfileGridBlock.astro': '../shared/ProfileGrid.astro'
+  'ProfileGridBlock.astro': '../shared/ProfileGrid.astro',
+  'Faq.astro': '../shared/FaqSplitSection.astro'
 }
 
 function rendersIntroRoot(file: string): boolean {
