@@ -309,6 +309,10 @@ describe('trimTrailingLineBreaks', () => {
     ['one\ntwo<br/>three\n', 'one\ntwo<br/>three'],
     ['  leading kept\n', '  leading kept'],
     ['trailing space kept ', 'trailing space kept '],
+    ['Use \\<br />', 'Use \\<br />'],
+    ['Use \\<br />\n', 'Use \\<br />'],
+    ['Use \\<br /><br />', 'Use \\<br />'],
+    ['path\\\\<br />', 'path\\\\'],
     ['   ', '   '],
     ['\n<br/>\n', ''],
     ['', '']

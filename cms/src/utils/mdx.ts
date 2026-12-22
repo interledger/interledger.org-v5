@@ -248,10 +248,24 @@ const TRAILING_BREAK_TAG = /<br\s*\/?>$/i
 const LINE_BREAK = /[\r\n]/
 
 /**
+ * `text` without its trailing `<br>` tag, or `text` as it is when it has none.
+ * A tag escaped in Markdown (`\<br />`, after an odd number of backslashes)
+ * is literal text on the page, not a break, so it stays.
+ */
+function removeTrailingBreakTag(text: string): string {
+  const match = TRAILING_BREAK_TAG.exec(text)
+  if (!match) return text
+  const before = text.slice(0, match.index)
+  let backslashes = 0
+  while (before[before.length - 1 - backslashes] === '\\') backslashes++
+  return backslashes % 2 === 1 ? text : before
+}
+
+/**
  * Removes the line breaks an editor left at the end of a value: trailing
  * newlines and `<br>` tags, in any mix, with the whitespace around them.
  * Exported, they render as a stray blank line. Breaks inside the value stay,
- * and a value that ends in spaces alone is returned unchanged.
+ * and so does a value that ends in spaces alone or in an escaped `\<br />`.
  *
  * @example
  * trimTrailingLineBreaks('Apply now.<br />\n\n') // → 'Apply now.'
@@ -260,13 +274,13 @@ export function trimTrailingLineBreaks(value: string): string {
   let trimmed = value.trimEnd()
   const endsInBreak =
     LINE_BREAK.test(value.slice(trimmed.length)) ||
-    TRAILING_BREAK_TAG.test(trimmed)
+    removeTrailingBreakTag(trimmed) !== trimmed
   if (!endsInBreak) return value
 
   let previous: string
   do {
     previous = trimmed
-    trimmed = trimmed.replace(TRAILING_BREAK_TAG, '').trimEnd()
+    trimmed = removeTrailingBreakTag(trimmed).trimEnd()
   } while (trimmed !== previous)
   return trimmed
 }
