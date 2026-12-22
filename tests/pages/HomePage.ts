@@ -1,7 +1,5 @@
-import type { Locator, Page } from '@playwright/test'
-
-/** Document title when the homepage title and the site name are the same. */
-export const HOME_DOCUMENT_TITLE = 'Interledger Foundation'
+import type { Locator, Page, Response } from '@playwright/test'
+import { MainNavigation } from './MainNavigation'
 
 /**
  * Page Object for the foundation homepage (`/`).
@@ -9,23 +7,16 @@ export const HOME_DOCUMENT_TITLE = 'Interledger Foundation'
  */
 export class HomePage {
   readonly page: Page
-  readonly heroHeading: Locator
-  readonly aboutUsLink: Locator
+  readonly mainHeading: Locator
+  readonly navigation: MainNavigation
 
   constructor(page: Page) {
     this.page = page
-    this.heroHeading = page.getByRole('heading', {
-      level: 1,
-      name: /rewriting the rules that move money/i
-    })
-    this.aboutUsLink = page.getByRole('link', { name: /about us/i })
+    this.mainHeading = page.getByRole('main').getByRole('heading', { level: 1 })
+    this.navigation = new MainNavigation(page)
   }
 
-  async goto(): Promise<void> {
-    await this.page.goto('/')
-  }
-
-  async navigateToAboutUs(): Promise<void> {
-    await this.aboutUsLink.click()
+  async goto(): Promise<Response | null> {
+    return this.page.goto('/')
   }
 }
