@@ -6,6 +6,7 @@
 import {
   toValidationError,
   SerializerFieldError,
+  trimTrailingLineBreaksDeep,
   type FieldError
 } from '../../utils'
 import { serialize as carousel } from './carousel.serializer'
@@ -68,6 +69,20 @@ const SERIALIZERS: Record<string, (block: unknown) => string> = {
   'blocks.timeline': timeline
 }
 
+// Blocks whose fields are exported verbatim. A code sample may end in a
+// `<br />` or a blank line on purpose.
+const VERBATIM_BLOCKS: ReadonlySet<string> = new Set(['blocks.code-block'])
+
+// A line break an editor left at the end of a block field would render as a
+// stray blank line, so no prose serializer sees one.
+function trimTrailingLineBreaksForExport<T extends { __component: string }>(
+  block: T
+): T {
+  return VERBATIM_BLOCKS.has(block.__component)
+    ? block
+    : trimTrailingLineBreaksDeep(block)
+}
+
 /**
  * Serialize every block in a dynamic zone, collecting failures from every
  * block (not just the first) into one combined error — so an editor sees
@@ -90,7 +105,7 @@ export function serializeContent(
       continue
     }
     try {
-      blocks.push(fn(block))
+      blocks.push(fn(trimTrailingLineBreaksForExport(block)))
     } catch (err) {
       // Prefix with the zone field + block index so the path matches
       // where the admin form actually renders it (content[index].field).

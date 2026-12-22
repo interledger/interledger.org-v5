@@ -8,6 +8,8 @@ import {
   formatMdx,
   hasMediaValue,
   looksLikeHtmlField,
+  trimTrailingLineBreaks,
+  trimTrailingLineBreaksDeep,
   yamlSingleQuoteScalar
 } from './mdx'
 import { serialize as serializeCtaStrip } from '../serializers/blocks/cta-strip.serializer'
@@ -45,6 +47,12 @@ describe('ckeditorFieldToCompiledMarkdown', () => {
   it('still converts a genuine HTML field', () => {
     expect(ckeditorFieldToCompiledMarkdown('<p>hello<br/>world</p>')).toBe(
       'hello  \nworld'
+    )
+  })
+
+  it('drops a trailing <br/> and keeps an inner one', () => {
+    expect(ckeditorFieldToCompiledMarkdown('one<br/>two<br />\n')).toBe(
+      'one<br/>two'
     )
   })
 })
@@ -245,6 +253,22 @@ describe('MATTER_STRINGIFY_OPTIONS', () => {
     expect(data).toEqual({ a: 'yes', b: 'No', c: 'on', d: 'off' })
   })
 
+  it('drops trailing line breaks from every string value, nested too', () => {
+    const out = matter.stringify(
+      '',
+      {
+        heroDescription: 'Apply now.\n',
+        description: 'Explore their work.\n\n',
+        faqs: [{ answer: 'Yes.<br />\n' }]
+      },
+      MATTER_STRINGIFY_OPTIONS
+    )
+    expect(out).toContain(
+      "heroDescription: 'Apply now.'\ndescription: 'Explore their work.'\n"
+    )
+    expect(out).toContain("- answer: 'Yes.'\n")
+  })
+
   it('parses dates as Date objects', () => {
     const { data } = matter(
       '---\ndate: 2023-09-12\n---\n',
@@ -256,7 +280,8 @@ describe('MATTER_STRINGIFY_OPTIONS', () => {
 
 describe('yamlSingleQuoteScalar', () => {
   it.each([
-    ['gig workers.\n', "'gig workers. '"],
+    ['gig workers.\n', "'gig workers.'"],
+    ['gig workers.\r\n\n', "'gig workers.'"],
     ['a\nb', "'a b'"],
     ['a\r\nb', "'a b'"],
     ['a\rb', "'a b'"],
@@ -268,6 +293,52 @@ describe('yamlSingleQuoteScalar', () => {
     [undefined, 'null']
   ])('serializes %j as %j', (value, expected) => {
     expect(yamlSingleQuoteScalar(value)).toBe(expected)
+  })
+})
+
+describe('trimTrailingLineBreaks', () => {
+  it.each([
+    ['text\n', 'text'],
+    ['text\r\n', 'text'],
+    ['text\n\n\n', 'text'],
+    ['text \n ', 'text'],
+    ['text<br>', 'text'],
+    ['text<br/>', 'text'],
+    ['text<BR />', 'text'],
+    ['text<br />\n<br/>\n', 'text'],
+    ['one\ntwo<br/>three\n', 'one\ntwo<br/>three'],
+    ['  leading kept\n', '  leading kept'],
+    ['trailing space kept ', 'trailing space kept '],
+    ['   ', '   '],
+    ['\n<br/>\n', ''],
+    ['', '']
+  ])('trims %j to %j', (value, expected) => {
+    expect(trimTrailingLineBreaks(value)).toBe(expected)
+  })
+})
+
+describe('trimTrailingLineBreaksDeep', () => {
+  it('trims strings in nested objects and arrays', () => {
+    expect(
+      trimTrailingLineBreaksDeep({
+        title: 'Title\n',
+        cards: [{ body: 'Body<br/>' }, 'Item\n']
+      })
+    ).toEqual({ title: 'Title', cards: [{ body: 'Body' }, 'Item'] })
+  })
+
+  it('keeps non-string values as they are', () => {
+    const date = new Date('2026-01-01')
+    expect(
+      trimTrailingLineBreaksDeep({ n: 1, flag: true, empty: null, date })
+    ).toEqual({ n: 1, flag: true, empty: null, date })
+    expect(trimTrailingLineBreaksDeep({ date }).date).toBe(date)
+  })
+
+  it('does not change its input', () => {
+    const input = { description: 'Text\n', items: ['a\n'] }
+    trimTrailingLineBreaksDeep(input)
+    expect(input).toEqual({ description: 'Text\n', items: ['a\n'] })
   })
 })
 

@@ -1,5 +1,58 @@
 import { describe, it, expect } from 'vitest'
-import { validateContentBlocks } from './index'
+import { serializeContent, validateContentBlocks } from './index'
+
+describe('serializeContent', () => {
+  it('drops line breaks left at the end of a block field', () => {
+    expect(
+      serializeContent([
+        { __component: 'blocks.paragraph', content: 'Last line.<br />\n\n' }
+      ])
+    ).toBe('<Paragraph>\n\nLast line.\n\n</Paragraph>')
+  })
+
+  it('drops line breaks left at the end of a nested field', () => {
+    const output = serializeContent([
+      {
+        __component: 'blocks.card-grid',
+        ariaLabel: 'Grant options',
+        variant: 'Title',
+        columns: 'Two',
+        cards: [
+          {
+            __component: 'blocks.title-card',
+            heading: 'Grant heading',
+            description: 'Grant description.<br />\n\n',
+            secondaryCta: { link: '/grants/apply/', text: 'Learn more' }
+          }
+        ]
+      }
+    ])
+
+    expect(output).toContain('>\n\nGrant description.\n\n</TitleCard>')
+  })
+
+  it('keeps a code sample exactly as entered', () => {
+    expect(
+      serializeContent([
+        {
+          __component: 'blocks.code-block',
+          language: 'html',
+          code: '<p>One</p>\n<br />\n'
+        }
+      ])
+    ).toMatch(/<br \/>\n`\} \/>$/)
+  })
+})
+
+describe('validateContentBlocks with trailing line breaks', () => {
+  it('rejects a paragraph that holds only line breaks, at save time', () => {
+    const err = validateContentBlocks([
+      { __component: 'blocks.paragraph', content: '<br />\n\n' }
+    ])
+
+    expect(err).toBeDefined()
+  })
+})
 
 describe('validateContentBlocks', () => {
   it('accepts a split-layout image block carrying only the raw upload ID', () => {

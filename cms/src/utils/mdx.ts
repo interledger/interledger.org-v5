@@ -89,7 +89,10 @@ export const MATTER_STRINGIFY_OPTIONS = {
           string,
           unknown
         >,
-      stringify: (data: object) => yaml.dump(data, YAML_QUOTE_OPTS)
+      // Every exported value loses its trailing line breaks here, so no
+      // frontmatter field can write one (INTORG-1333).
+      stringify: (data: object) =>
+        yaml.dump(trimTrailingLineBreaksDeep(data), YAML_QUOTE_OPTS)
     }
   }
 } as Record<string, unknown>
@@ -102,15 +105,18 @@ const YAML_UNSAFE_CONTROL_CHARS = /[\x00-\x08\x0A-\x1F]+/g
 
 /**
  * Serializes a value as a YAML scalar: single-quoted string or 'null'.
- * Folds each run of C0 control characters other than tab (line breaks
- * included) into one space
+ * Drops trailing line breaks, then folds each run of C0 control characters
+ * other than tab (line breaks included) into one space
  * and escapes internal single quotes per YAML spec ('').
  */
 export function yamlSingleQuoteScalar(
   value: string | null | undefined
 ): string {
   if (value === null || value === undefined) return 'null'
-  const oneLine = String(value).replace(YAML_UNSAFE_CONTROL_CHARS, ' ')
+  const oneLine = trimTrailingLineBreaks(String(value)).replace(
+    YAML_UNSAFE_CONTROL_CHARS,
+    ' '
+  )
   return `'${oneLine.replace(/'/g, "''")}'`
 }
 
@@ -202,7 +208,8 @@ export function looksLikeHtmlField(value: string): boolean {
  * time (frontmatter, or a JSX prop with no MDX-children fallback).
  */
 export function ckeditorFieldToCompiledMarkdown(value: string): string {
-  return (looksLikeHtmlField(value) ? htmlToMarkdown(value) : value).trim()
+  const markdown = looksLikeHtmlField(value) ? htmlToMarkdown(value) : value
+  return trimTrailingLineBreaks(markdown.trim())
 }
 
 /**
@@ -235,6 +242,58 @@ export function formatBlockquote(quote: string): string {
       ''
     )
     .trim()
+}
+
+const TRAILING_BREAK_TAG = /<br\s*\/?>$/i
+const LINE_BREAK = /[\r\n]/
+
+/**
+ * Removes the line breaks an editor left at the end of a value: trailing
+ * newlines and `<br>` tags, in any mix, with the whitespace around them.
+ * Exported, they render as a stray blank line. Breaks inside the value stay,
+ * and a value that ends in spaces alone is returned unchanged.
+ *
+ * @example
+ * trimTrailingLineBreaks('Apply now.<br />\n\n') // → 'Apply now.'
+ */
+export function trimTrailingLineBreaks(value: string): string {
+  let trimmed = value.trimEnd()
+  const endsInBreak =
+    LINE_BREAK.test(value.slice(trimmed.length)) ||
+    TRAILING_BREAK_TAG.test(trimmed)
+  if (!endsInBreak) return value
+
+  let previous: string
+  do {
+    previous = trimmed
+    trimmed = trimmed.replace(TRAILING_BREAK_TAG, '').trimEnd()
+  } while (trimmed !== previous)
+  return trimmed
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object') return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/**
+ * Returns a copy of `value` with {@link trimTrailingLineBreaks} applied to
+ * every string in it, through plain objects and arrays. Other values (numbers,
+ * dates, null) are kept as they are. The input is not changed.
+ */
+export function trimTrailingLineBreaksDeep<T>(value: T): T {
+  if (typeof value === 'string') return trimTrailingLineBreaks(value) as T
+  if (Array.isArray(value)) {
+    return value.map((item) => trimTrailingLineBreaksDeep(item)) as T
+  }
+  if (!isPlainObject(value)) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      trimTrailingLineBreaksDeep(item)
+    ])
+  ) as T
 }
 
 // ── Frontmatter helpers ──────────────────────────────────────────────────────
