@@ -14,6 +14,7 @@ import {
   useTranslations
 } from '@/utils'
 import type { BlockIntroData } from '@/types/blockIntro'
+import type { FaqCtaProps } from '@/types/faq'
 import { faqAccordionGroupName } from '@/scripts/faq-accordion'
 
 interface StrapiFaqItem {
@@ -22,12 +23,8 @@ interface StrapiFaqItem {
   answer: string
 }
 
-interface Props {
+interface Props extends FaqCtaProps {
   intro?: BlockIntroData | null
-  ctaText?: string | null
-  ctaLink?: string | null
-  ctaExternal?: boolean | null
-  ctaDocument?: boolean | null
   /** Strapi preview only; MDX passes <FaqItem> children instead. */
   items?: StrapiFaqItem[]
 }

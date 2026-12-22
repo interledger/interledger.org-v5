@@ -14,21 +14,16 @@ import Icon from '@/components/shared/Icon.astro'
 import LinkButton from '@/components/shared/LinkButton.astro'
 import BlockIntro from '@/components/shared/BlockIntro.astro'
 import type { BlockIntroData } from '@/types/blockIntro'
+import type { FaqCtaProps } from '@/types/faq'
 import { resolveCtaLink } from '@/utils'
 
-interface Props {
+interface Props extends FaqCtaProps {
   /** `data-component` value, so analytics and tests can tell the two apart. */
   component: string
   /** Already normalized (`normalizeBlockIntro`). */
   intro: BlockIntroData | null
   headingId?: string
   ariaLabel?: string
-  ctaText?: string | null
-  ctaLink?: string | null
-  /** Opens the CTA in a new tab and shows the external icon. */
-  ctaExternal?: boolean | null
-  /** Marks the CTA a download and shows the download icon. */
-  ctaDocument?: boolean | null
 }
 
 const { component, intro, headingId, ariaLabel, ctaExternal, ctaDocument } =

@@ -8,6 +8,7 @@ import FaqSplitSection from '@/components/shared/FaqSplitSection.astro'
 import FaqItem from '@/components/shared/FaqItem.astro'
 import { blockIntroA11y, normalizeBlockIntro, parseMarkdown } from '@/utils'
 import { faqAccordionGroupName } from '@/scripts/faq-accordion'
+import type { FaqCtaProps } from '@/types/faq'
 
 interface GrantFaqItem {
   question: string
@@ -15,16 +16,10 @@ interface GrantFaqItem {
   answer: string
 }
 
-interface Props {
+interface Props extends FaqCtaProps {
   title: string
   subtitle?: string
   description: string
-  ctaText?: string
-  ctaLink?: string
-  /** Opens the CTA in a new tab and shows the external icon. */
-  ctaExternal?: boolean
-  /** Marks the CTA a download and shows the download icon. */
-  ctaDocument?: boolean
   items: GrantFaqItem[]
 }
 
