@@ -62,6 +62,20 @@ describe('faq serializer', () => {
     ])
   })
 
+  it('treats an emptied CKEditor description as missing', () => {
+    for (const description of ['<p>&nbsp;</p>', '<br>', '<p></p>']) {
+      const caught = fieldErrorsOf(() =>
+        serialize({
+          intro: { heading: 'FAQs', description },
+          items: [validItem]
+        })
+      )
+      expect(caught?.fieldErrors.map((e) => e.path)).toEqual([
+        ['intro', 'description']
+      ])
+    }
+  })
+
   it('omits the CTA attributes when no button is set', () => {
     const result = serialize({ intro: validIntro, items: [validItem] })
 

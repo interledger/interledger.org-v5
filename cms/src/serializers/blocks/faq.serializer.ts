@@ -3,6 +3,7 @@ import {
   SerializerFieldError,
   ckeditorFieldToCompiledMarkdown,
   hasConflictingCtaFlags,
+  normalizeBlockIntroForMdx,
   serializeIntroProp,
   type BlockIntroInput,
   type FieldError
@@ -31,13 +32,17 @@ function trimmedOrNull(value: string | null | undefined): string | null {
  * intro: it needs a heading and a description, like the grant page's FAQ.
  */
 function validateFaqIntro(intro: BlockIntroInput | null | undefined) {
+  // Check what the export writes, not the raw value: an emptied CKEditor
+  // description (`<br>`, `&nbsp;`, an empty paragraph) is non-blank text
+  // that normalizes to nothing and would otherwise pass.
+  const normalized = normalizeBlockIntroForMdx(intro)
   const fieldErrors: FieldError[] = []
-  if (!trimmedOrNull(intro?.heading))
+  if (!normalized?.heading)
     fieldErrors.push({
       message: 'FAQ block is missing its intro heading',
       path: ['intro', 'heading']
     })
-  if (!trimmedOrNull(intro?.description))
+  if (!normalized?.description)
     fieldErrors.push({
       message: 'FAQ block is missing its intro description',
       path: ['intro', 'description']
