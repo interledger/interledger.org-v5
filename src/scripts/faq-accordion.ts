@@ -1,8 +1,9 @@
 /**
  * Exclusive FAQ questions: opening one closes the others in the same
  * accordion, then scrolls the opened question under the site header.
- * Grant FAQ sets `data-faq-hold-position`. At the desktop breakpoint its
- * title column is sticky, so pinning a question under the header drags
+ * The FAQ split (`FaqSplitSection`: grant and custom-page FAQs) sets
+ * `data-faq-hold-position`. At the desktop breakpoint its title column is
+ * sticky, so pinning a question under the header drags
  * that column. There the page only scrolls as far as the column can stay
  * stuck: undo a question lifted by a closing answer above, clear the
  * header, and bring an answer that ends below the fold into view without
@@ -24,8 +25,8 @@
 const ACCORDION_SELECTOR = '[data-faq-accordion]'
 const ITEM_SELECTOR = '[data-faq-item]'
 const HOLD_KEY = 'faqHoldPosition'
-const GRANT_SECTION_SELECTOR = '[data-component="GrantFaqSection"]'
-// The grant title column is `desktop:sticky`. Same tier as tailwind.config.mjs.
+const SPLIT_SECTION_SELECTOR = '[data-faq-split]'
+// The split's title column is `desktop:sticky`. Same tier as tailwind.config.mjs.
 const DESKTOP_STICKY_QUERY = '(min-width: 1200px)'
 
 /** Unique `<details name>` so exclusive grouping stays inside one accordion. */
@@ -93,7 +94,7 @@ function isLastAccordionItem(item: HTMLElement): boolean {
   return items.length > 0 && items[items.length - 1] === item
 }
 
-/** Desktop grant FAQ. The sticky title is not on screen below that breakpoint. */
+/** Desktop FAQ split. The sticky title is not on screen below that breakpoint. */
 function holdsPosition(item: HTMLElement): boolean {
   const root = item.closest(ACCORDION_SELECTOR) as HTMLElement | null
   if (root?.dataset[HOLD_KEY] !== 'true') return false
@@ -106,7 +107,7 @@ function holdsPosition(item: HTMLElement): boolean {
  * scroll carries the column with it.
  */
 export function stickyUpwardRoom(item: HTMLElement): number {
-  const section = item.closest(GRANT_SECTION_SELECTOR) as HTMLElement | null
+  const section = item.closest(SPLIT_SECTION_SELECTOR) as HTMLElement | null
   const column = section?.firstElementChild as HTMLElement | null
   if (!section || !column) return globalThis.scrollY
   const stickyTop = parseFloat(getComputedStyle(column).top)
@@ -141,7 +142,7 @@ export type HoldPositionScroll = {
 }
 
 /**
- * Next scroll offset for a desktop grant FAQ click.
+ * Next scroll offset for a desktop FAQ split click.
  * Upward scroll stops at the page top and at `upwardRoom`, so a stuck
  * title column is not pulled off. Downward scroll only covers an answer
  * that ends below the fold, and stops once the question meets the header.
@@ -177,7 +178,7 @@ export function holdPositionScrollY(input: HoldPositionScroll): number {
   return Math.max(0, y)
 }
 
-/** Grant FAQ on desktop. Measures, then applies `holdPositionScrollY`. */
+/** FAQ split on desktop. Measures, then applies `holdPositionScrollY`. */
 export function keepQuestionReadable(
   item: HTMLElement,
   topBefore: number

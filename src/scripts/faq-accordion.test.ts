@@ -231,7 +231,7 @@ describe('handleFaqItemClick', () => {
     expect(b.item.scrollIntoView).not.toHaveBeenCalled()
   })
 
-  it('keeps a visible question still on a desktop grant FAQ', () => {
+  it('keeps a visible question still on a desktop FAQ split', () => {
     stubMatchMedia({ desktop: true })
     const scrollTo = vi.fn()
     vi.stubGlobal('__siteLenis', { scrollTo })
@@ -324,7 +324,7 @@ describe('handleFaqItemClick', () => {
     const item = makeItem(false).item
     item.getBoundingClientRect = () => ({ top: 398, bottom: 460 })
     item.closest = (selector: string) => {
-      if (selector === '[data-component="GrantFaqSection"]') return section
+      if (selector === '[data-faq-split]') return section
       return null
     }
 
