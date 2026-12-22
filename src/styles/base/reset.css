@@ -87,6 +87,20 @@
     overflow-x: clip;
   }
 
+  /* Long Spanish words ("Fortalecimiento", "independientemente") do not fit
+     narrow cards. Without hyphenation, overflow-wrap splits them at any letter
+     and adds no hyphen. Hyphenate Spanish text by its dictionary instead. The
+     limit applies only to words of 12 or more letters, so short words never
+     break. Code never hyphenates, because a hyphen changes its meaning. */
+  :lang(es) {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+  }
+
+  :lang(es) :is(code, pre, kbd, samp) {
+    hyphens: manual;
+  }
+
   /* This project uses 600 (Semibold) as its bold weight for inline emphasis
      (b, strong) — prose, CMS paste, etc. — regardless of Preflight's
      `bolder` keyword or any heavier face available in Poppins. */

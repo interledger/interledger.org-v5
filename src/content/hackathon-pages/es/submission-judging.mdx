@@ -1,21 +1,21 @@
 ---
 pathSlug: '/submission-judging/'
-title: 'Entrega y evaluación'
-description: 'Aprende cómo presentar tus proyectos durante el hackatón y conoce cómo funciona el proceso de evaluación.'
+title: 'Presentación y evaluación de proyectos'
+description: 'Descubra cómo presentar sus proyectos durante el hackatón y qué proceso sigue el jurado para evaluarlos. '
 locale: 'es'
 localizes: '/submission-judging/'
 ---
 
-<CardGrid intro={{"heading":"Cómo entregar tu proyecto"}} ariaLabel="Guia para presentar tu proyecto" variant="Info" columns="Three">
-<InfoCard heading="Las propuestas deben incluir:">
+<CardGrid intro={{"heading":"Cómo preparar su entrega"}} ariaLabel="Pautas de presentación" variant="Info" columns="Three">
+<InfoCard heading="La entrega debe incluir lo siguiente:">
 
 - Diapositivas de la presentación
 - Enlace a la demostración
-- Enlace al repositorio público de GitHub - no olviden incluir el documento de uso de IA
+- Enlace al repositorio público de GitHub. Recuerde agregar el documento donde declara el uso de IA.
 
  
 
-**Opcional:**
+**Elementos opcionales:**
 
 - Diagramas de arquitectura
 - Maquetas
@@ -23,23 +23,23 @@ localizes: '/submission-judging/'
 - Videos
 
 </InfoCard>
-<InfoCard heading="Tu presentación debe explicar:">
+<InfoCard heading="La presentación debe explicar los siguientes aspectos:">
 
-- El reto
-- El usuario
+- El desafío
+- A quién se dirige el proyecto
 - La solución
 - Cómo se utilizó Open Payments
-- Conclusiones clave
+- Las principales enseñanzas
 
 </InfoCard>
-<InfoCard heading="Tu demostración debe mostrar:">
+<InfoCard heading="Qué debe incluir la demostración: ">
 
-Una demostración práctica y un registro del flujo de pago, en los que se muestran claramente:
+Una demostración en vivo del flujo de pagos y una grabación que muestren con claridad lo siguiente:
 
 - Solicitud de pago
 - Autorización
 - Ejecución del pago
-- Finalización exitosa
+- Confirmación de que el pago se completó
 
 </InfoCard>
 </CardGrid>
@@ -48,57 +48,53 @@ Una demostración práctica y un registro del flujo de pago, en los que se muest
 
 ## **Proceso de entrega y revisión**
 
-**La entrega de código, videos de demostración, y presentaciones cierra a las 11:00am.** A partir de ese momento, la revisión corre en paralelo por dos vías, para que el código, las demos y las presentaciones queden revisados antes de que empiece la Ronda 1 de evaluación, a las 12:00. 
+**Primero se entregan el código, la demostración y la presentación.** A partir de ese momento se realizan dos revisiones en paralelo, de modo que todo el material quede revisado antes de que el jurado inicie la ronda 1.
 
 ### **Paso a paso**
 
-#### Paso 1: el código, la demostración y la presentación
+#### **Paso 1: código, demostración y presentación**
 
-Todos los equipos deben subir su código final a su repositorio público de GitHub. A partir de este momento, no se permiten más cambios en el código.
+Cada equipo debe subir la versión final del código a su repositorio público de GitHub. A partir de ese momento, el código debe permanecer sin cambios. Los equipos comparten sus demostraciones y presentaciones con el jurado. 
 
-**Sigue estos pasos para enviar tu proyecto.**
+Siga estos pasos para entregar su proyecto.
 
-1. **Haz que tu repositorio de GitHub sea público:** tu código debe estar visible para los evaluadores, así que asegúrate de que la visibilidad de tu repositorio esté configurada como «Pública» antes de enviarlo.
-2. **Comparte el enlace a tu repositorio:** se te proporcionará un enlace a un formulario de Google en el canal de Slack del hackatón, donde podrás subir el enlace a tu repositorio público de GitHub. Así es como los evaluadores encontrarán y revisarán tu proyecto.
-3. **Asegúrate de que tu repositorio contenga todo tu código:** el repositorio debe incluir todo lo que escribiste durante el hackatón —todo el código, sin subidas parciales ni código que quede solo en la computadora local de alguien—. Asegúrate de enviar todas tus ramas a la rama principal.
-4. **Asegúrate de que tu presentación cumpla con los requisitos de las «Pautas de IA para hackatones»:** las «Pautas de IA para hackatones» exigen que se envíen algunos archivos y carpetas adicionales, en los que se revele el uso de la IA.
-5. **Los videos de demostración y las presentaciones también deben enviarse al mismo tiempo,** según el instructivo.
+1. **Configure su repositorio de GitHub como público**. Los evaluadores deben poder ver el código. Antes de entregar el proyecto, compruebe que la visibilidad del repositorio esté configurada como pública.
+2. **Comparta el enlace a su repositorio.**
+3. **Compruebe que el repositorio contenga todo el código**. Debe incluir la totalidad del código escrito durante el hackatón. Evite las cargas parciales y compruebe que ningún fragmento haya quedado solo en la computadora de un integrante. Asegúrese de incorporar y subir a la rama principal (main) los cambios de todas las ramas.
+4. **Compruebe que la entrega cumpla con las pautas sobre el uso de IA en hackatones**. Estas pautas exigen entregar archivos y carpetas adicionales para declarar cómo se utilizó la IA.
+5. En esta etapa, también deben entregarse los videos de demostración y las presentaciones, de acuerdo con las instrucciones recibidas. <br /> 
 
- 
+#### **Paso 2: los mentores técnicos comienzan a revisar el código**
 
-#### Paso 2: Los mentores técnicos comienzan la revisión del código
+Los mentores técnicos se reúnen en la sala destinada a ellos para conversar sobre las dudas que surjan. Revisan directamente el repositorio de cada equipo.
 
-Los mentores técnicos se dirigen a la sala de mentores para poder discutir cualquier duda que surja. Revisan directamente el repositorio de cada equipo.
+#### Paso 3: ensayo de las presentaciones
 
- 
-
-#### Paso 3: Ensayo de la presentación 
-
-En paralelo a la revisión técnica, los participantes podrán dirigirse al auditorio para ensayar sus presentaciones.
-
- 
+Mientras se realiza la revisión técnica, los participantes podrán ensayar sus presentaciones. <br /> 
 
 ## Criterios de evaluación
 
-| Criterios               | Lo que buscamos                                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Definición del problema | ¿El reto es claro y significativo?                                                                                                |
-| Uso de Open Payments    | ¿El proyecto demuestra un flujo de pago que funciona?                                                                             |
-| Experiencia del usuario | ¿La solución genera valor para los usuarios?                                                                                      |
-| Calidad técnica         | ¿Funciona el prototipo de manera confiable?                                                                                       |
-| Presentación            | ¿Puede el equipo explicar claramente lo que ha creado y por qué es importante?                                                    |
-| Inclusión               | ¿De qué manera esta solución hace que los pagos sean más fáciles, más accesibles o más inclusivos para los usuarios desatendidos? |
-| Innovación              | ¿Qué tan creativo y original es el enfoque de esta solución respecto a los pagos?                                                 |
-| Impacto                 | ¿Qué diferencia podría marcar esta solución para los usuarios o las comunidades, y con qué claridad se explica eso?               |
+Estos son ejemplos de los criterios de evaluación de Interledger Open Payments Hackathon:
 
-### Cómo funciona la evaluación
+| Criterio                | Qué buscamos                                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Definición del problema | ¿El desafío es claro y significativo?                                                                                                   |
+| Uso de Open Payments    | ¿El proyecto demuestra que el flujo de pagos funciona?                                                                                  |
+| Experiencia del usuario | ¿Qué valor aporta la solución a los usuarios?                                                                                           |
+| Calidad técnica         | ¿El prototipo funciona de manera confiable?                                                                                             |
+| Presentación            | ¿Puede el equipo explicar con claridad qué construyó y por qué es importante?                                                           |
+| Inclusión               | ¿Cómo facilita la solución los pagos a los usuarios con acceso limitado a servicios financieros o los hace más accesibles o inclusivos? |
+| Innovación              | ¿Qué grado de creatividad y originalidad muestra la solución en su enfoque de los pagos?                                                |
+| Impacto                 | ¿Qué podría cambiar la solución para los usuarios o las comunidades y con qué claridad se explica ese cambio?                           |
+
+### Propuesta de metodología para la evaluación
 
 #### **Ronda 1**
 
-Cada equipo realiza su presentación ante un panel de jueces. El tiempo límite para la presentación y el demo es de 5 minutos por equipo. Una vez que todos los equipos de una sala hayan presentado, los jueces deliberan y seleccionan a los equipos que pasarán a la Ronda 2, basándose en la puntuación acumulada de cada equipo según los criterios de evaluación.
+Cada equipo presenta su proyecto ante un jurado. El tiempo máximo para la presentación, incluida la demostración, es de 5 minutos. Cada equipo expondrá ante un jurado de al menos 2 integrantes. Cuando todos los equipos hayan terminado, el jurado deliberará y seleccionará a quienes pasen a la ronda 2 según el puntaje acumulado por cada equipo en los criterios de evaluación.
 
-#### Ronda 2
+#### **Ronda 2**
 
-Los equipos que pasan a la Ronda 2 se anuncian en el auditorio y de inmediato presentan sus soluciones ante un nuevo panel de jueces, que incluye representantes de cada categoría de premios. El tiempo límite para la presentación y el demo es de 5 minutos por equipo. Todos los participantes también votan por su solución favorita para el Premio de la Comunidad. Una vez que concluyen todas las presentaciones de la Ronda 2, el panel de jueces se reúne para seleccionar a los ganadores generales de los premios. A continuación, se invita a todos los participantes a regresar al auditorio para el anuncio de los ganadores.<br />
+Después del anuncio de los equipos que pasan a la ronda 2, estos presentan de inmediato sus soluciones ante un nuevo jurado que incluye representantes. En la ronda 2, el tiempo máximo para la presentación, incluida la demostración, también es de 5 minutos. Cuando concluyan todas las presentaciones de la ronda 2, el jurado se reunirá para elegir a los ganadores de los premios generales. Después se invitará a todos los participantes a regresar al auditorio para el anuncio de los ganadores. Una vez que el jurado anuncie a los ganadores, los participantes podrán votar por su solución favorita para el premio de la comunidad.
 
 </Paragraph>
