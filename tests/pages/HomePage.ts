@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test'
-import { dismissDevChrome } from '../utils/dismissDevChrome'
 
 /** Document title when the homepage title and the site name are the same. */
 export const HOME_DOCUMENT_TITLE = 'Interledger Foundation'
@@ -27,7 +26,6 @@ export class HomePage {
   }
 
   async navigateToAboutUs(): Promise<void> {
-    await dismissDevChrome(this.page)
     await this.aboutUsLink.click()
   }
 }
