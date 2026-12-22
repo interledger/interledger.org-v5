@@ -244,7 +244,7 @@ export function formatBlockquote(quote: string): string {
     .trim()
 }
 
-const TRAILING_BREAK_TAG = /<br\s*\/?>$/i
+const BREAK_TAG = /^<br\s*\/?>$/i
 const LINE_BREAK = /[\r\n]/
 
 /**
@@ -253,9 +253,11 @@ const LINE_BREAK = /[\r\n]/
  * is literal text on the page, not a break, so it stays.
  */
 function removeTrailingBreakTag(text: string): string {
-  const match = TRAILING_BREAK_TAG.exec(text)
-  if (!match) return text
-  const before = text.slice(0, match.index)
+  // Look at the last tag only, so removing many tags stays linear.
+  if (!text.endsWith('>')) return text
+  const start = text.lastIndexOf('<')
+  if (start < 0 || !BREAK_TAG.test(text.slice(start))) return text
+  const before = text.slice(0, start)
   let backslashes = 0
   while (before[before.length - 1 - backslashes] === '\\') backslashes++
   return backslashes % 2 === 1 ? text : before

@@ -321,6 +321,15 @@ describe('trimTrailingLineBreaks', () => {
   })
 })
 
+describe('trimTrailingLineBreaks on long runs', () => {
+  it('removes thousands of trailing tags quickly', () => {
+    const value = `text${'<br />'.repeat(20_000)}`
+    const started = performance.now()
+    expect(trimTrailingLineBreaks(value)).toBe('text')
+    expect(performance.now() - started).toBeLessThan(200)
+  })
+})
+
 describe('trimTrailingLineBreaksDeep', () => {
   it('trims strings in nested objects and arrays', () => {
     expect(
