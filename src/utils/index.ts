@@ -166,7 +166,7 @@ export {
   paginatePodcastEpisodes,
   paginatePodcastEpisodesByTerm
 } from './main/podcastPagination'
-export { getBlogSearchIndex, type BlogSearchEntry } from './main/blogSearch'
+export { getBlogSearchIndex } from './main/blogSearch'
 export {
   BLOG_RSS_PATH,
   BLOG_RSS_TITLE,
