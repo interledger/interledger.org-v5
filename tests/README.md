@@ -60,6 +60,18 @@ The suite runs in Chromium, Firefox and WebKit (desktop) and in `mobile-safari` 
 
 A failed test keeps a screenshot, a trace and a video in `test-results/`. Open a trace with `pnpm exec playwright show-trace <path>/trace.zip`.
 
+## What the suite covers
+
+| Spec                 | Covers                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `baseline.spec.ts`   | Homepage, one menu link, the 404 page                                                                                          |
+| `navigation.spec.ts` | Every submenu link of the foundation (EN, ES) and summit menus matches its navigation JSON. A summit menu link opens its page. |
+| `i18n.spec.ts`       | EN and ES homepages (`lang`, title, `hreflang`). The language switch on the homepage and on a content page.                    |
+| `blog.spec.ts`       | Blog listing and its next page, a post card, a post from `blog-search-index.json`                                              |
+| `mobile.spec.ts`     | `mobile-safari` only: menu drawer, layout on one page per template                                                             |
+
+Page objects in `tests/pages/`: `HomePage`, `ContentPage`, `NotFoundPage`, `MainNavigation` (foundation or summit menu, opens the drawer when needed), `LanguageSwitcher` (header pills or the drawer link), `BlogIndexPage` and `BlogPostPage`.
+
 ## Folder structure
 
 ```text
@@ -115,7 +127,9 @@ test('blog index loads', async ({ page }) => {
 - Find elements by role, label or landmark (`getByRole`), not by CSS.
 - `html` and `body` use `overflow-x: clip`, so a too-wide element never adds a scrollbar. It is cut off. Use `horizontalOverflow()`, which reads `body.scrollWidth`. `documentElement.scrollWidth` always equals the viewport.
 - Never match text that editors control: MDX body text, page titles from Strapi or the navigation labels as literals. PR checks build the PR merged with `staging`, so one content edit would fail every open PR.
-- Read expected values from the repo with `tests/utils/siteData.ts`: UI strings from `src/data/ui.ts`, menu entries from the navigation JSON. A test then follows the content instead of a copy of it.
+- Read expected values from the repo with `tests/utils/siteData.ts`: UI strings from `src/data/ui.ts`, menu entries from the navigation JSON. A test then follows the content instead of a copy of it. To pick a real blog post, use `fetchBlogIndex()` (`tests/utils/blogIndex.ts`).
+- A menu panel can hold two links with the same label (a page and an external site). Match menu links on `href` and label together.
+- Right after a navigation, a button can be on screen before its script runs. `MainNavigation.openDrawerIfClosed()` retries the click until `aria-expanded` is `true`. Follow the same pattern for other script-driven controls.
 - If no role, label or landmark identifies an element, add a `data-testid` to the component in `src/`.
 - Internal page URLs end with `/` (site convention).
 - A missing page keeps the requested URL, renders the custom 404 page and returns HTTP 404. Assert both the status and the heading.

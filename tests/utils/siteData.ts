@@ -4,7 +4,9 @@
  * JSON, so a copy change or a Strapi menu edit does not break a test.
  * Never read MDX body text here: editors change it at any time.
  */
-import foundationNavigation from '../../src/config/foundation-navigation.json' with { type: 'json' }
+import foundationNavigationEn from '../../src/config/foundation-navigation.json' with { type: 'json' }
+import foundationNavigationEs from '../../src/config/foundation-navigation.es.json' with { type: 'json' }
+import summitNavigationEn from '../../src/config/summit-navigation.json' with { type: 'json' }
 import { ui } from '../../src/data/ui'
 import type {
   MenuGroup,
@@ -29,6 +31,13 @@ export function uiString(
   )
 }
 
+/** Navigation configs, as `src/utils/main/navigation.ts` reads them. */
+export const FOUNDATION_NAVIGATION: Record<Locale, NavigationData> = {
+  en: foundationNavigationEn as NavigationData,
+  es: foundationNavigationEs as NavigationData
+}
+export const SUMMIT_NAVIGATION = summitNavigationEn as NavigationData
+
 /** Document title of a foundation page whose title equals the site name. */
 export const FOUNDATION_HOME_TITLE = formatDocumentTitle(
   uiString('site.title.foundation')
@@ -49,21 +58,27 @@ function isInternalLink(item: MenuItem): item is InternalMenuItem {
  * The links a submenu panel shows. `FoundationNavMenu.astro` renders the
  * subgroups when there are any and ignores `items`, so follow that order.
  */
-function renderedSubmenuItems(group: MenuGroup): MenuItem[] {
+export function renderedSubmenuItems(group: MenuGroup): MenuItem[] {
   if (group.subGroups?.length) {
     return group.subGroups.flatMap((subGroup) => subGroup.items)
   }
   return group.items ?? []
 }
 
-/** The first internal link in a foundation submenu panel. */
-export function firstFoundationSubmenuLink(): SubmenuLink {
-  const navigation = foundationNavigation as NavigationData
-  for (const group of navigation.mainMenu) {
+/** Groups that open a panel. A group with its own href is a plain link. */
+export function submenuGroups(navigation: NavigationData): MenuGroup[] {
+  return navigation.mainMenu.filter(
+    (group) => !group.href && renderedSubmenuItems(group).length > 0
+  )
+}
+
+/** The first internal link in a submenu panel of `navigation`. */
+export function firstSubmenuLink(
+  navigation: NavigationData = FOUNDATION_NAVIGATION.en
+): SubmenuLink {
+  for (const group of submenuGroups(navigation)) {
     const item = renderedSubmenuItems(group).find(isInternalLink)
     if (item) return { groupLabel: group.label, item }
   }
-  throw new Error(
-    'foundation-navigation.json has no submenu with an internal link'
-  )
+  throw new Error('The navigation config has no submenu with an internal link')
 }
