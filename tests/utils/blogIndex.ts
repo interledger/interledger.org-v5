@@ -1,11 +1,11 @@
 import type { APIRequestContext } from '@playwright/test'
+import type { BlogSearchEntry } from '@/types/blog'
 
 /** The fields of `/blog-search-index.json` that the tests use. */
-export interface BlogIndexEntry {
-  title: string
-  postPath: string
-  locale: string
-}
+export type BlogIndexEntry = Pick<
+  BlogSearchEntry,
+  'title' | 'postPath' | 'locale'
+>
 
 /**
  * Posts in the deployed blog search index. The index is built from the same

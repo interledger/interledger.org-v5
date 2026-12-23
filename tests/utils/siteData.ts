@@ -74,10 +74,13 @@ export function submenuGroups(navigation: NavigationData): MenuGroup[] {
 
 /** The first internal link in a submenu panel of `navigation`. */
 export function firstSubmenuLink(
-  navigation: NavigationData = FOUNDATION_NAVIGATION.en
+  navigation: NavigationData = FOUNDATION_NAVIGATION.en,
+  { exceptHref }: { exceptHref?: string } = {}
 ): SubmenuLink {
   for (const group of submenuGroups(navigation)) {
-    const item = renderedSubmenuItems(group).find(isInternalLink)
+    const item = renderedSubmenuItems(group)
+      .filter(isInternalLink)
+      .find((candidate) => candidate.href !== exceptHref)
     if (item) return { groupLabel: group.label, item }
   }
   throw new Error('The navigation config has no submenu with an internal link')

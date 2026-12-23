@@ -65,6 +65,7 @@ test.describe('Header navigation', () => {
             .locator(`a[href="${item.href}"]`)
             .filter({ hasText: item.label })
           await expect(link).toHaveCount(1)
+          await expect(link).toBeVisible()
           if (item.openInNewTab) {
             await expect(link).toHaveAttribute('target', '_blank')
           }
@@ -74,9 +75,14 @@ test.describe('Header navigation', () => {
   }
 
   test('summit menu link opens its page', async ({ page, request }) => {
-    const link = firstSubmenuLink(SUMMIT_NAVIGATION)
+    // Start on a page that the link does not point to. Otherwise the URL and
+    // heading checks pass even when the click does not navigate.
+    const startPath = '/summit/'
+    const link = firstSubmenuLink(SUMMIT_NAVIGATION, { exceptHref: startPath })
     const destinationUrl = (await request.get(link.item.href)).url()
-    await page.goto('/summit/')
+    await page.goto(startPath)
+    expect(destinationUrl).not.toBe(page.url())
+
     await new MainNavigation(page, {
       landmarkName: uiString('nav.summit')
     }).followSubmenuLink(link)

@@ -13,9 +13,11 @@ test.describe('Blog', () => {
       /^\/blog\/.+\/$/
     )
 
+    const firstPageHrefs = await blog.postHrefs()
     await blog.nextPageLink.click()
     await expect(page).toHaveURL(/\/blog\/2\/$/)
     await expect(blog.postLinks.first()).toBeVisible()
+    expect(await blog.postHrefs()).not.toEqual(firstPageHrefs)
   })
 
   test('a post card opens its post', async ({ page }) => {
