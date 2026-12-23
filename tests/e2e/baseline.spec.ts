@@ -21,13 +21,19 @@ test.describe('Interledger Foundation Baseline E2E Tests', () => {
     await expect(home.mainHeading).toBeVisible()
   })
 
-  test('visitor can open a page from the main menu', async ({ page }) => {
+  test('visitor can open a page from the main menu', async ({
+    page,
+    request
+  }) => {
     const link = firstFoundationSubmenuLink()
+    // An editor can point a menu link at a redirect source. The server applies
+    // the real redirect rules, so ask it where the link ends up.
+    const destinationUrl = (await request.get(link.item.href)).url()
     const home = new HomePage(page)
     const destination = new ContentPage(page)
     await home.goto()
     await home.navigation.followSubmenuLink(link)
-    await expect(page).toHaveURL(link.item.href)
+    await expect(page).toHaveURL(destinationUrl)
     await expect(page).not.toHaveTitle(
       new RegExp(uiString('not_found.meta_title'))
     )

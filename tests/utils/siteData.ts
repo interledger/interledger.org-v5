@@ -6,7 +6,11 @@
  */
 import foundationNavigation from '../../src/config/foundation-navigation.json' with { type: 'json' }
 import { ui } from '../../src/data/ui'
-import type { MenuItem, NavigationData } from '../../src/types/navigation'
+import type {
+  MenuGroup,
+  MenuItem,
+  NavigationData
+} from '../../src/types/navigation'
 import { formatDocumentTitle } from '../../src/utils/shared/documentTitle'
 
 export type Locale = keyof typeof ui
@@ -41,11 +45,22 @@ function isInternalLink(item: MenuItem): item is InternalMenuItem {
   return Boolean(item.href?.startsWith('/')) && !item.openInNewTab
 }
 
-/** The first internal link that sits directly in a foundation submenu. */
+/**
+ * The links a submenu panel shows. `FoundationNavMenu.astro` renders the
+ * subgroups when there are any and ignores `items`, so follow that order.
+ */
+function renderedSubmenuItems(group: MenuGroup): MenuItem[] {
+  if (group.subGroups?.length) {
+    return group.subGroups.flatMap((subGroup) => subGroup.items)
+  }
+  return group.items ?? []
+}
+
+/** The first internal link in a foundation submenu panel. */
 export function firstFoundationSubmenuLink(): SubmenuLink {
   const navigation = foundationNavigation as NavigationData
   for (const group of navigation.mainMenu) {
-    const item = group.items?.find(isInternalLink)
+    const item = renderedSubmenuItems(group).find(isInternalLink)
     if (item) return { groupLabel: group.label, item }
   }
   throw new Error(
