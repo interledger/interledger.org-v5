@@ -19,7 +19,12 @@ jobs:
       # One browser failing must not cancel the others, so each job reports.
       fail-fast: false
       matrix:
-        project: [chromium, firefox, webkit]
+        # `browser` is the Playwright browser that the project needs.
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: mobile-safari, browser: webkit }
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,7 +39,7 @@ jobs:
       - name: Build the site
         run: pnpm run test:e2e:build
       - name: Install the Playwright browser
-        run: pnpm exec playwright install --with-deps ${{ matrix.project }}
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Run Playwright tests
         run: pnpm exec playwright test --project=${{ matrix.project }}
       - name: Upload the report and failure artifacts
