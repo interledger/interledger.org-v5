@@ -1,4 +1,4 @@
-import type { BlogSearchEntry } from '@/utils/main/blogSearch'
+import type { BlogSearchEntry } from '@/types/blog'
 import type { BlogSearchThumbnail } from '@/types/blog'
 import type { Locale } from '@/utils/main/locales'
 import { buildUmamiAttrs, type UmamiAttrs } from '@/utils/main/umami'

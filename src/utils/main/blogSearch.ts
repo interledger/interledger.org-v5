@@ -1,5 +1,6 @@
 import type {
   BlogSearchAuthor,
+  BlogSearchEntry,
   BlogSearchThumbnail,
   BlogThumbnail
 } from '@/types/blog'
@@ -37,25 +38,6 @@ const SEARCH_SNIPPET_MAX_LENGTH = 160
 // title/description plus the opening of the body covers what people actually
 // search for.
 const SEARCH_TEXT_EXCERPT_MAX_LENGTH = 1000
-
-/**
- * A single post's fields as shipped in the client-side search catalog (see
- * `blog-search-index.json.ts` and `src/scripts/blog-search.ts`). Trimmed to
- * what a slim search-result row needs — no raw MDX body.
- */
-export interface BlogSearchEntry {
-  id: string
-  title: string
-  descriptionSnippet: string
-  categories: string[]
-  date: string
-  postPath: string
-  thumbnail: BlogSearchThumbnail | null
-  author: BlogSearchAuthor | null
-  readingTime: number
-  locale: Locale
-  searchText: string
-}
 
 function stripMarkdownSyntax(body: string): string {
   return createExcerpt(body).replace(/\s+/g, ' ').trim()

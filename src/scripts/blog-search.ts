@@ -1,5 +1,5 @@
 import { matchesBlogSearch } from '@/utils/main/blogSearchFilters'
-import type { BlogSearchEntry } from '@/utils/main/blogSearch'
+import type { BlogSearchEntry } from '@/types/blog'
 import type { Locale } from '@/utils/main/locales'
 import {
   createSearchResultRow,
