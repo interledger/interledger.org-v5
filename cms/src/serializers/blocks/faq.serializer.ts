@@ -2,9 +2,9 @@ import { escDouble as esc, escMdxBraces } from '../shared'
 import {
   SerializerFieldError,
   ckeditorFieldToCompiledMarkdown,
-  hasConflictingCtaFlags,
   normalizeBlockIntroForMdx,
   serializeIntroProp,
+  validateFaqCtaFields,
   type BlockIntroInput,
   type FieldError
 } from '../../utils'
@@ -51,39 +51,6 @@ function validateFaqIntro(intro: BlockIntroInput | null | undefined) {
 }
 
 /**
- * The button is optional, but half of one is not: a label with no link is
- * dead and a link with no label is unreadable. Same rules as the grant
- * page's FAQ section (`validateGrantPageFaqSection`).
- */
-function validateFaqCta(block: FaqBlock): FieldError[] {
-  const text = trimmedOrNull(block.ctaText)
-  const link = trimmedOrNull(block.ctaLink)
-  const fieldErrors: FieldError[] = []
-  if (text && !link)
-    fieldErrors.push({
-      message: 'FAQ block: Button Link is required when Button Text is set',
-      path: ['ctaLink']
-    })
-  if (link && !text)
-    fieldErrors.push({
-      message: 'FAQ block: Button Text is required when Button Link is set',
-      path: ['ctaText']
-    })
-  if (
-    hasConflictingCtaFlags({
-      external: Boolean(block.ctaExternal),
-      document: Boolean(block.ctaDocument)
-    })
-  )
-    fieldErrors.push({
-      message:
-        'FAQ block: Pick either External Link or Document Download, not both',
-      path: ['ctaDocument']
-    })
-  return fieldErrors
-}
-
-/**
  * Validate a single question. Returns every failing field for this item so an
  * editor sees all of them at once, not just the first.
  */
@@ -124,7 +91,7 @@ function validateFaq(block: FaqBlock): FieldError[] {
 
   return [
     ...validateFaqIntro(block.intro),
-    ...validateFaqCta(block),
+    ...validateFaqCtaFields(block, { label: 'FAQ block', path: [] }),
     ...itemErrors
   ]
 }

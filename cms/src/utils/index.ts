@@ -117,6 +117,8 @@ export {
 export {
   validateNoNestedJsx,
   validateGrantPageFaqSection,
+  validateFaqCtaFields,
+  type FaqCtaFields,
   validateFaqSections,
   validateGrantPagePrimaryCta,
   validateGrantInfoCards,
