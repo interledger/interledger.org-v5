@@ -1,32 +1,43 @@
 import { test, expect } from '@playwright/test'
-import { AboutPage } from '../pages/AboutPage'
-import { HOME_DOCUMENT_TITLE, HomePage } from '../pages/HomePage'
+import { ContentPage } from '../pages/ContentPage'
+import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import {
+  FOUNDATION_HOME_TITLE,
+  firstFoundationSubmenuLink,
+  uiString
+} from '../utils/siteData'
 import { NONEXISTENT_PATH } from '../utils/urls'
 
 test.describe('Interledger Foundation Baseline E2E Tests', () => {
   test('homepage loads successfully', async ({ page }) => {
     const home = new HomePage(page)
-    await home.goto()
+    const response = await home.goto()
+    expect(response?.status()).toBe(200)
     await expect(page).toHaveURL('/')
     // Exact title. A regex would also match "Interledger Foundation | Page not found".
-    await expect(page).toHaveTitle(HOME_DOCUMENT_TITLE)
-    await expect(home.heroHeading).toBeVisible()
+    await expect(page).toHaveTitle(FOUNDATION_HOME_TITLE)
+    await expect(home.mainHeading).toHaveCount(1)
+    await expect(home.mainHeading).toBeVisible()
   })
 
-  test('homepage displays main hero heading', async ({ page }) => {
+  test('visitor can open a page from the main menu', async ({
+    page,
+    request
+  }) => {
+    const link = firstFoundationSubmenuLink()
+    // An editor can point a menu link at a redirect source. The server applies
+    // the real redirect rules, so ask it where the link ends up.
+    const destinationUrl = (await request.get(link.item.href)).url()
     const home = new HomePage(page)
+    const destination = new ContentPage(page)
     await home.goto()
-    await expect(home.heroHeading).toBeVisible()
-  })
-
-  test('visitor can navigate from homepage to About Us', async ({ page }) => {
-    const home = new HomePage(page)
-    const about = new AboutPage(page)
-    await home.goto()
-    await home.navigateToAboutUs()
-    await expect(page).toHaveURL(/\/about-us\/$/)
-    await expect(about.heading).toBeVisible()
+    await home.navigation.followSubmenuLink(link)
+    await expect(page).toHaveURL(destinationUrl)
+    await expect(page).not.toHaveTitle(
+      new RegExp(uiString('not_found.meta_title'))
+    )
+    await expect(destination.mainHeading).toBeVisible()
   })
 
   test('nonexistent URL displays custom 404 page', async ({ page }) => {
