@@ -62,16 +62,17 @@ A failed test keeps a screenshot, a trace and a video in `test-results/`. Open a
 
 ## What the suite covers
 
-| Spec                 | Covers                                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `baseline.spec.ts`   | Homepage, one menu link, the 404 page                                                                                          |
-| `navigation.spec.ts` | Every submenu link of the foundation (EN, ES) and summit menus matches its navigation JSON. A summit menu link opens its page. |
-| `i18n.spec.ts`       | EN and ES homepages (`lang`, title, `hreflang`). The language switch on the homepage and on a content page.                    |
-| `blog.spec.ts`       | Blog listing and its next page, a post card, a post from `blog-search-index.json`                                              |
-| `mobile.spec.ts`     | `mobile-safari` only: menu drawer, layout on one page per template                                                             |
-| `a11y.spec.ts`       | axe (WCAG 2.0, 2.1 and 2.2, A and AA) on one page per template and a blog post. Serious and critical violations fail the test. |
+| Spec                 | Covers                                                                                                                                                                                                                                                               |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseline.spec.ts`   | Homepage, one menu link, the 404 page                                                                                                                                                                                                                                |
+| `navigation.spec.ts` | Every submenu link of the foundation (EN, ES) and summit menus matches its navigation JSON. A summit menu link opens its page.                                                                                                                                       |
+| `i18n.spec.ts`       | EN and ES homepages (`lang`, title, `hreflang`). The language switch on the homepage and on a content page.                                                                                                                                                          |
+| `blog.spec.ts`       | Blog listing and its next page, a post card, a post from `blog-search-index.json`                                                                                                                                                                                    |
+| `mobile.spec.ts`     | `mobile-safari` only: menu drawer, layout on one page per template                                                                                                                                                                                                   |
+| `a11y.spec.ts`       | axe (WCAG 2.0, 2.1 and 2.2, A and AA) on one page per template and a blog post. Serious and critical violations fail the test.                                                                                                                                       |
+| `forms.spec.ts`      | Contact and subscribe forms in EN and ES: required-field and format errors (`aria-invalid` and the accessible description), the reCAPTCHA error, success and a failed submit. Requests are intercepted and reCAPTCHA is blocked, so no test sends a real submission. |
 
-Page objects in `tests/pages/`: `HomePage`, `ContentPage`, `NotFoundPage`, `MainNavigation` (foundation or summit menu, opens the drawer when needed), `LanguageSwitcher` (header pills or the drawer link), `BlogIndexPage` and `BlogPostPage`.
+Page objects in `tests/pages/`: `HomePage`, `ContentPage`, `NotFoundPage`, `MainNavigation` (foundation or summit menu, opens the drawer when needed), `LanguageSwitcher` (header pills or the drawer link), `BlogIndexPage`, `BlogPostPage`, `ContactFormPage` and `SubscribeFormPage`.
 
 ## Folder structure
 
