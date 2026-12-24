@@ -8,6 +8,11 @@ import {
   formatMdx,
   hasMediaValue,
   looksLikeHtmlField,
+  trimTrailingLineBreaks,
+  trimTrailingNewlines,
+  trimTrailingNewlinesDeep,
+  isBlankRichText,
+  plainTextFieldToMarkdown,
   yamlSingleQuoteScalar
 } from './mdx'
 import { serialize as serializeCtaStrip } from '../serializers/blocks/cta-strip.serializer'
@@ -45,6 +50,12 @@ describe('ckeditorFieldToCompiledMarkdown', () => {
   it('still converts a genuine HTML field', () => {
     expect(ckeditorFieldToCompiledMarkdown('<p>hello<br/>world</p>')).toBe(
       'hello  \nworld'
+    )
+  })
+
+  it('drops a trailing <br/> from a CKEditor field and keeps an inner one', () => {
+    expect(ckeditorFieldToCompiledMarkdown('one<br/>two<br />\n')).toBe(
+      'one<br/>two'
     )
   })
 })
@@ -245,6 +256,31 @@ describe('MATTER_STRINGIFY_OPTIONS', () => {
     expect(data).toEqual({ a: 'yes', b: 'No', c: 'on', d: 'off' })
   })
 
+  it('drops trailing newlines from every string value, nested too', () => {
+    const out = matter.stringify(
+      '',
+      {
+        heroDescription: 'Apply now.\n',
+        description: 'Explore their work.\n\n',
+        faqs: [{ question: 'Who?\n' }]
+      },
+      MATTER_STRINGIFY_OPTIONS
+    )
+    expect(out).toContain(
+      "heroDescription: 'Apply now.'\ndescription: 'Explore their work.'\n"
+    )
+    expect(out).toContain("- question: 'Who?'\n")
+  })
+
+  it('keeps a trailing <br> in a plain value', () => {
+    const out = matter.stringify(
+      '',
+      { title: 'Use of <br>\n' },
+      MATTER_STRINGIFY_OPTIONS
+    )
+    expect(out).toContain("title: 'Use of <br>'\n")
+  })
+
   it('parses dates as Date objects', () => {
     const { data } = matter(
       '---\ndate: 2023-09-12\n---\n',
@@ -256,7 +292,9 @@ describe('MATTER_STRINGIFY_OPTIONS', () => {
 
 describe('yamlSingleQuoteScalar', () => {
   it.each([
-    ['gig workers.\n', "'gig workers. '"],
+    ['gig workers.\n', "'gig workers.'"],
+    ['gig workers.\r\n\n', "'gig workers.'"],
+    ['Use of <br>\n', "'Use of <br>'"],
     ['a\nb', "'a b'"],
     ['a\r\nb', "'a b'"],
     ['a\rb', "'a b'"],
@@ -268,6 +306,106 @@ describe('yamlSingleQuoteScalar', () => {
     [undefined, 'null']
   ])('serializes %j as %j', (value, expected) => {
     expect(yamlSingleQuoteScalar(value)).toBe(expected)
+  })
+})
+
+describe('trimTrailingLineBreaks', () => {
+  it.each([
+    ['text\n', 'text'],
+    ['text\r\n', 'text'],
+    ['text\n\n\n', 'text'],
+    ['text \n ', 'text'],
+    ['text<br>', 'text'],
+    ['text<br/>', 'text'],
+    ['text<BR />', 'text'],
+    ['text<br />\n<br/>\n', 'text'],
+    ['one\ntwo<br/>three\n', 'one\ntwo<br/>three'],
+    ['  leading kept\n', '  leading kept'],
+    ['trailing space kept ', 'trailing space kept '],
+    ['Use \\<br />', 'Use \\<br />'],
+    ['Use \\<br />\n', 'Use \\<br />'],
+    ['Use \\<br /><br />', 'Use \\<br />'],
+    ['path\\\\<br />', 'path\\\\'],
+    ['   ', '   '],
+    ['\n<br/>\n', ''],
+    ['', '']
+  ])('trims %j to %j', (value, expected) => {
+    expect(trimTrailingLineBreaks(value)).toBe(expected)
+  })
+})
+
+describe('trimTrailingLineBreaks on long runs', () => {
+  it('removes thousands of trailing tags quickly', () => {
+    const value = `text${'<br />'.repeat(20_000)}`
+    const started = performance.now()
+    expect(trimTrailingLineBreaks(value)).toBe('text')
+    expect(performance.now() - started).toBeLessThan(200)
+  })
+})
+
+describe('trimTrailingNewlines', () => {
+  it.each([
+    ['text\n', 'text'],
+    ['text\r\n', 'text'],
+    ['text \n\n ', 'text'],
+    ['one\ntwo\n', 'one\ntwo'],
+    ['Use of <br>', 'Use of <br>'],
+    ['Use of <br>\n', 'Use of <br>'],
+    ['trailing space kept ', 'trailing space kept '],
+    ['\n\n', ''],
+    ['', '']
+  ])('trims %j to %j', (value, expected) => {
+    expect(trimTrailingNewlines(value)).toBe(expected)
+  })
+})
+
+describe('isBlankRichText', () => {
+  it.each([
+    ['', true],
+    [' \n ', true],
+    ['<br />\n<br>', true],
+    ['\\<br />', false],
+    ['text<br />', false],
+    ['<p><br></p>', true],
+    ['<p>&nbsp;</p>', true],
+    ['<p>text</p>', false]
+  ])('%j → %s', (value, expected) => {
+    expect(isBlankRichText(value)).toBe(expected)
+  })
+})
+
+describe('plainTextFieldToMarkdown', () => {
+  it('keeps a trailing <br> as text and trims', () => {
+    expect(plainTextFieldToMarkdown(' Use of <br>\n')).toBe('Use of <br>')
+  })
+
+  it('converts pasted HTML', () => {
+    expect(plainTextFieldToMarkdown('<p>hello</p>')).toBe('hello')
+  })
+})
+
+describe('trimTrailingNewlinesDeep', () => {
+  it('trims strings in nested objects and arrays, and keeps <br> tags', () => {
+    expect(
+      trimTrailingNewlinesDeep({
+        title: 'Title\n',
+        cards: [{ body: 'Body<br/>' }, 'Item\n']
+      })
+    ).toEqual({ title: 'Title', cards: [{ body: 'Body<br/>' }, 'Item'] })
+  })
+
+  it('keeps non-string values as they are', () => {
+    const date = new Date('2026-01-01')
+    expect(
+      trimTrailingNewlinesDeep({ n: 1, flag: true, empty: null, date })
+    ).toEqual({ n: 1, flag: true, empty: null, date })
+    expect(trimTrailingNewlinesDeep({ date }).date).toBe(date)
+  })
+
+  it('does not change its input', () => {
+    const input = { description: 'Text\n', items: ['a\n'] }
+    trimTrailingNewlinesDeep(input)
+    expect(input).toEqual({ description: 'Text\n', items: ['a\n'] })
   })
 })
 

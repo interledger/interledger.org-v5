@@ -2,6 +2,7 @@ import { escDouble as esc, escMdxAngleBrackets, escMdxBraces } from '../shared'
 import {
   SerializerFieldError,
   ckeditorFieldToCompiledMarkdown,
+  isBlankRichText,
   isReportTextType,
   isCtaButtonStyle,
   hasConflictingCtaFlags,
@@ -86,7 +87,8 @@ function validateReportTextItem(
 
   const field = textField(item.textType)
   const value = item[field]
-  if (!value || !value.trim()) {
+  // A CKEditor field: one holding only <br> tags exports empty too.
+  if (!value || isBlankRichText(value)) {
     const label =
       item.textType === 'Disclaimer'
         ? 'Disclaimer Text'

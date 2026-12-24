@@ -89,7 +89,12 @@ export const MATTER_STRINGIFY_OPTIONS = {
           string,
           unknown
         >,
-      stringify: (data: object) => yaml.dump(data, YAML_QUOTE_OPTS)
+      // Every exported value loses its trailing newlines here, so no
+      // frontmatter field can write one (INTORG-1333). A `<br>` stays: here
+      // it may be plain text, and rich-text fields reach the frontmatter
+      // through ckeditorFieldToParsedMarkdown, which already trims them.
+      stringify: (data: object) =>
+        yaml.dump(trimTrailingNewlinesDeep(data), YAML_QUOTE_OPTS)
     }
   }
 } as Record<string, unknown>
@@ -102,15 +107,18 @@ const YAML_UNSAFE_CONTROL_CHARS = /[\x00-\x08\x0A-\x1F]+/g
 
 /**
  * Serializes a value as a YAML scalar: single-quoted string or 'null'.
- * Folds each run of C0 control characters other than tab (line breaks
- * included) into one space
+ * Drops trailing newlines, then folds each run of C0 control characters
+ * other than tab (line breaks included) into one space
  * and escapes internal single quotes per YAML spec ('').
  */
 export function yamlSingleQuoteScalar(
   value: string | null | undefined
 ): string {
   if (value === null || value === undefined) return 'null'
-  const oneLine = String(value).replace(YAML_UNSAFE_CONTROL_CHARS, ' ')
+  const oneLine = trimTrailingNewlines(String(value)).replace(
+    YAML_UNSAFE_CONTROL_CHARS,
+    ' '
+  )
   return `'${oneLine.replace(/'/g, "''")}'`
 }
 
@@ -202,6 +210,17 @@ export function looksLikeHtmlField(value: string): boolean {
  * time (frontmatter, or a JSX prop with no MDX-children fallback).
  */
 export function ckeditorFieldToCompiledMarkdown(value: string): string {
+  return trimTrailingLineBreaks(plainTextFieldToMarkdown(value))
+}
+
+/**
+ * A plain-text field as markdown: converted only if HTML was pasted into it,
+ * and trimmed. Unlike the CKEditor helpers it keeps a trailing `<br>` (unless
+ * the value is HTML and is converted): in a
+ * plain-text field it is what the editor typed, not a break CKEditor added,
+ * so it is exported as before (INTORG-1333 review).
+ */
+export function plainTextFieldToMarkdown(value: string): string {
   return (looksLikeHtmlField(value) ? htmlToMarkdown(value) : value).trim()
 }
 
@@ -235,6 +254,107 @@ export function formatBlockquote(quote: string): string {
       ''
     )
     .trim()
+}
+
+const BREAK_TAG = /^<br\s*\/?>$/i
+const LINE_BREAK = /[\r\n]/
+
+/**
+ * `text` without its trailing `<br>` tag, or `text` as it is when it has none.
+ * A tag escaped in Markdown (`\<br />`, after an odd number of backslashes)
+ * is literal text on the page, not a break, so it stays.
+ */
+function removeTrailingBreakTag(text: string): string {
+  // Look at the last tag only, so removing many tags stays linear.
+  if (!text.endsWith('>')) return text
+  const start = text.lastIndexOf('<')
+  if (start < 0 || !BREAK_TAG.test(text.slice(start))) return text
+  const before = text.slice(0, start)
+  let backslashes = 0
+  while (before[before.length - 1 - backslashes] === '\\') backslashes++
+  return backslashes % 2 === 1 ? text : before
+}
+
+/**
+ * Blocks whose fields are exported exactly as entered: a code sample may end
+ * in a `<br />` or a blank line on purpose, and whitespace is valid code. The
+ * export skips their trim and the save check skips their blank rule.
+ */
+export const VERBATIM_BLOCK_COMPONENTS: ReadonlySet<string> = new Set([
+  'blocks.code-block'
+])
+
+/**
+ * Removes the newlines an editor left at the end of a plain-text value, with
+ * the whitespace around them. Exported, they render as a stray blank line. A
+ * value that ends in spaces alone is returned unchanged, and so is a `<br>`:
+ * in a plain-text field it is what the editor typed, so it is not removed.
+ *
+ * @example
+ * trimTrailingNewlines('Apply now. \n\n') // → 'Apply now.'
+ */
+export function trimTrailingNewlines(value: string): string {
+  const trimmed = value.trimEnd()
+  return LINE_BREAK.test(value.slice(trimmed.length)) ? trimmed : value
+}
+
+/**
+ * The rich-text form of {@link trimTrailingNewlines}: for a CKEditor field,
+ * where a trailing `<br>` tag is a line break too. Removes trailing newlines
+ * and `<br>` tags, in any mix, with the whitespace around them. Breaks inside
+ * the value stay, and so does an escaped `\<br />`.
+ *
+ * @example
+ * trimTrailingLineBreaks('Apply now.<br />\n\n') // → 'Apply now.'
+ */
+export function trimTrailingLineBreaks(value: string): string {
+  let trimmed = value.trimEnd()
+  const endsInBreak =
+    LINE_BREAK.test(value.slice(trimmed.length)) ||
+    removeTrailingBreakTag(trimmed) !== trimmed
+  if (!endsInBreak) return value
+
+  let previous: string
+  do {
+    previous = trimmed
+    trimmed = removeTrailingBreakTag(trimmed).trimEnd()
+  } while (trimmed !== previous)
+  return trimmed
+}
+
+/**
+ * True when a rich-text value exports as an empty string: nothing but
+ * whitespace and `<br>` tags, or CKEditor HTML that converts to nothing
+ * (`<p><br></p>`, `<p>&nbsp;</p>`). Judged by the export's own transform, so
+ * the two can't disagree.
+ */
+export function isBlankRichText(value: string): boolean {
+  return ckeditorFieldToCompiledMarkdown(value) === ''
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object') return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/**
+ * Returns a copy of `value` with {@link trimTrailingNewlines} applied to
+ * every string in it, through plain objects and arrays. Other values (numbers,
+ * dates, null) are kept as they are. The input is not changed.
+ */
+export function trimTrailingNewlinesDeep<T>(value: T): T {
+  if (typeof value === 'string') return trimTrailingNewlines(value) as T
+  if (Array.isArray(value)) {
+    return value.map((item) => trimTrailingNewlinesDeep(item)) as T
+  }
+  if (!isPlainObject(value)) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      trimTrailingNewlinesDeep(item)
+    ])
+  ) as T
 }
 
 // ── Frontmatter helpers ──────────────────────────────────────────────────────

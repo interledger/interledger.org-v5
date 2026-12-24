@@ -41,6 +41,7 @@ import {
   mergeValidationErrors,
   toValidationError,
   normalizeRelativeLinksInDocumentData,
+  validateRequiredTextInDocumentData,
   createPathSlugLocaleSync,
   isLocaleSlugFollowUp,
   type LocaleSlugWrite,
@@ -59,7 +60,8 @@ import {
 } from './utils'
 import {
   validateContentBlocks,
-  sanitizeCardGridsInDocumentData
+  sanitizeCardGridsInDocumentData,
+  withCardGridsSanitized
 } from './serializers/blocks'
 import { errors } from '@strapi/utils'
 import {
@@ -2782,6 +2784,22 @@ export default {
         }
         const validationErr = validateNoNestedJsx(ctx.params.data?.content)
         if (validationErr) throw validationErr
+      }
+      if (WRITE_ACTIONS_WITH_DATA.has(ctx.action)) {
+        // The export drops trailing line breaks, so a required field holding
+        // nothing else would publish empty and fail the site build. Reject
+        // it here, on the field, instead (INTORG-1333). After the card-grid
+        // sanitize, so the empty fields of an unselected variant don't count;
+        // Duplicate (`clone`) skips that sanitize, so it is checked on a
+        // sanitized copy and still written as before.
+        const blankTextErr = await validateRequiredTextInDocumentData(
+          ctx.action === 'clone'
+            ? withCardGridsSanitized(ctx.params.data)
+            : ctx.params.data,
+          strapi.getModel(ctx.uid),
+          (uid) => strapi.getModel(uid)
+        )
+        if (blankTextErr) throw blankTextErr
       }
       return next()
     })

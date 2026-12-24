@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import {
   serialize,
   sanitizeCardGridBlock,
-  validateCardGrid
+  validateCardGrid,
+  withCardGridsSanitized
 } from './card-grid.serializer'
 import { SerializerFieldError } from '../../utils'
 
@@ -290,6 +291,23 @@ describe('card-grid serializer', () => {
     expect(block.resourceCards).toEqual([])
     expect(block.infoCards).toEqual([])
     expect(block.navigationCards).toEqual([navCard])
+  })
+
+  it('withCardGridsSanitized drops inactive variants from a copy only', () => {
+    const data = {
+      content: [
+        {
+          __component: 'blocks.card-grid',
+          variant: 'Navigation',
+          titleCards: [{ ...titleCard, description: '\n' }],
+          navigationCards: [navCard]
+        }
+      ]
+    }
+    const copy = withCardGridsSanitized(data)
+    expect(copy?.content[0].titleCards).toEqual([])
+    expect(copy?.content[0].navigationCards).toEqual([navCard])
+    expect(data.content[0].titleCards).toHaveLength(1)
   })
 
   it('sanitizeCardGridBlock adopts the only populated field when variant is missing', () => {

@@ -6,6 +6,8 @@
 import {
   toValidationError,
   SerializerFieldError,
+  trimTrailingNewlinesDeep,
+  VERBATIM_BLOCK_COMPONENTS,
   type FieldError
 } from '../../utils'
 import { serialize as carousel } from './carousel.serializer'
@@ -25,7 +27,8 @@ import { serialize as numberTiles } from './number-tiles.serializer'
 import {
   serialize as cardGrid,
   sanitizeCardGridsInContent,
-  sanitizeCardGridsInDocumentData
+  sanitizeCardGridsInDocumentData,
+  withCardGridsSanitized
 } from './card-grid.serializer'
 import { serialize as agenda } from './agenda.serializer'
 import { serialize as faq } from './faq.serializer'
@@ -38,7 +41,7 @@ import { serialize as internalAdvert } from './internal-advert.serializer'
 import { serialize as donationCards } from './donation-cards.serializer'
 import { serialize as timeline } from './timeline.serializer'
 
-export { sanitizeCardGridsInDocumentData }
+export { sanitizeCardGridsInDocumentData, withCardGridsSanitized }
 
 const SERIALIZERS: Record<string, (block: unknown) => string> = {
   'blocks.carousel': carousel,
@@ -68,6 +71,18 @@ const SERIALIZERS: Record<string, (block: unknown) => string> = {
   'blocks.timeline': timeline
 }
 
+// A newline an editor left at the end of a block field would render as a
+// stray blank line, so no prose serializer sees one. Only newlines: whether a
+// trailing `<br>` is a break depends on the field, so the serializers of
+// rich-text fields drop it themselves (trimTrailingLineBreaks).
+function trimTrailingLineBreaksForExport<T extends { __component: string }>(
+  block: T
+): T {
+  return VERBATIM_BLOCK_COMPONENTS.has(block.__component)
+    ? block
+    : trimTrailingNewlinesDeep(block)
+}
+
 /**
  * Serialize every block in a dynamic zone, collecting failures from every
  * block (not just the first) into one combined error — so an editor sees
@@ -90,7 +105,7 @@ export function serializeContent(
       continue
     }
     try {
-      blocks.push(fn(block))
+      blocks.push(fn(trimTrailingLineBreaksForExport(block)))
     } catch (err) {
       // Prefix with the zone field + block index so the path matches
       // where the admin form actually renders it (content[index].field).

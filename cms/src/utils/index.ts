@@ -112,6 +112,12 @@ export {
   ckeditorFieldToCompiledMarkdown,
   ckeditorFieldToParsedMarkdown,
   formatBlockquote,
+  trimTrailingNewlines,
+  trimTrailingNewlinesDeep,
+  VERBATIM_BLOCK_COMPONENTS,
+  trimTrailingLineBreaks,
+  isBlankRichText,
+  plainTextFieldToMarkdown,
   uidToLogLabel
 } from './mdx'
 export {
@@ -458,3 +464,7 @@ export {
   normalizeRelativeLinksInDocumentData,
   type GetModel
 } from './documentLinks'
+export {
+  validateRequiredTextInDocumentData,
+  BLANK_REQUIRED_TEXT_MESSAGE
+} from './requiredText'

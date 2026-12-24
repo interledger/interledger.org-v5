@@ -1,8 +1,7 @@
 import {
   ckeditorFieldToCompiledMarkdown,
   ckeditorFieldToParsedMarkdown,
-  htmlToMarkdown,
-  looksLikeHtmlField,
+  plainTextFieldToMarkdown,
   serializeIntroProp,
   INLINE_BREAK_TAG,
   SerializerFieldError,
@@ -38,8 +37,8 @@ type FieldPath = FieldError['path']
 // <p>) promote to a paragraph break. heading renders via parseMarkdownInline,
 // which never breaks on its own, so both promote to a markdown hard line
 // break (`  \n`) instead, which inline mode renders as a real `<br>`.
-// time and activity are plain strings, never CKEditor HTML — just trimmed,
-// converting to markdown only if pasted HTML slips in.
+// time and activity are plain strings, never CKEditor HTML: they go through
+// plainTextFieldToMarkdown, which only trims and converts pasted HTML.
 function normalizeRichText(value: string | undefined): string {
   return value ? ckeditorFieldToParsedMarkdown(value) : ''
 }
@@ -52,11 +51,6 @@ function normalizeHeading(value: string | undefined): string {
     .replace(INLINE_BREAK_TAG, '  \n')
     .replace(PARAGRAPH_BREAK, '  \n')
     .trim()
-}
-
-function normalizePlainText(value: string | undefined): string {
-  if (!value) return ''
-  return (looksLikeHtmlField(value) ? htmlToMarkdown(value) : value).trim()
 }
 
 /** Normalizes the items, pushing an error for each missing field. */
@@ -73,8 +67,8 @@ function serializeItems(
   }
 
   return (items ?? []).map((item, index) => {
-    const time = normalizePlainText(item.time)
-    const activity = normalizePlainText(item.activity)
+    const time = plainTextFieldToMarkdown(item.time ?? '')
+    const activity = plainTextFieldToMarkdown(item.activity ?? '')
     const additionalInfo = normalizeRichText(item.additionalInfo)
 
     if (!time) {

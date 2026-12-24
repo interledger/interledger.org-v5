@@ -1,5 +1,99 @@
 import { describe, it, expect } from 'vitest'
-import { validateContentBlocks } from './index'
+import { serializeContent, validateContentBlocks } from './index'
+
+describe('serializeContent', () => {
+  it('drops line breaks left at the end of a block field', () => {
+    expect(
+      serializeContent([
+        { __component: 'blocks.paragraph', content: 'Last line.<br />\n\n' }
+      ])
+    ).toBe('<Paragraph>\n\nLast line.\n\n</Paragraph>')
+  })
+
+  it('drops line breaks left at the end of a nested field', () => {
+    const output = serializeContent([
+      {
+        __component: 'blocks.card-grid',
+        ariaLabel: 'Grant options',
+        variant: 'Title',
+        columns: 'Two',
+        cards: [
+          {
+            __component: 'blocks.title-card',
+            heading: 'Grant heading',
+            description: 'Grant description.<br />\n\n',
+            secondaryCta: { link: '/grants/apply/', text: 'Learn more' }
+          }
+        ]
+      }
+    ])
+
+    expect(output).toContain('>\n\nGrant description.\n\n</TitleCard>')
+  })
+
+  it('keeps a trailing <br> in a plain-text field', () => {
+    const output = serializeContent([
+      {
+        __component: 'blocks.report-section',
+        heading: 'Use of <br>\n',
+        reportText: [{ textType: 'Paragraph', textContent: 'Body.' }]
+      },
+      { __component: 'blocks.quote', quote: 'Say <br>\n' }
+    ])
+
+    // The heading escapes the tag, so it shows as text.
+    expect(output).toContain('## Use of \\<br\\>\n')
+    expect(output).toContain('Say <br>')
+  })
+
+  it('drops a trailing <br> from the rich-text fields serialized as entered', () => {
+    const output = serializeContent([
+      {
+        __component: 'blocks.blockquote',
+        quote: 'Quoted.',
+        source: 'Ada<br />\n'
+      },
+      {
+        __component: 'blocks.card-grid',
+        ariaLabel: 'Reasons',
+        variant: 'Info',
+        columns: 'Two',
+        cards: [
+          {
+            __component: 'blocks.info-card',
+            heading: 'Why',
+            body: 'Open.<br />'
+          }
+        ]
+      }
+    ])
+
+    expect(output).toContain('source="Ada"')
+    expect(output).toContain('>\n\nOpen.\n\n</InfoCard>')
+  })
+
+  it('keeps a code sample exactly as entered', () => {
+    expect(
+      serializeContent([
+        {
+          __component: 'blocks.code-block',
+          language: 'html',
+          code: '<p>One</p>\n<br />\n'
+        }
+      ])
+    ).toMatch(/<br \/>\n`\} \/>$/)
+  })
+})
+
+describe('validateContentBlocks with trailing line breaks', () => {
+  it('rejects a paragraph that holds only line breaks, at save time', () => {
+    const err = validateContentBlocks([
+      { __component: 'blocks.paragraph', content: '<br />\n\n' }
+    ])
+
+    expect(err).toBeDefined()
+  })
+})
 
 describe('validateContentBlocks', () => {
   it('accepts a split-layout image block carrying only the raw upload ID', () => {

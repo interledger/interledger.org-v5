@@ -14,17 +14,15 @@ import {
   toStoredHref,
   toStoredUrl
 } from './relativeLinks'
+import {
+  isCkeditorField,
+  type Attribute,
+  type GetModel,
+  type Model,
+  type TraverseOptions
+} from './documentSchema'
 
-// `@strapi/utils` doesn't export its schema types, so they are read off
-// `traverseEntity`'s own signature.
-type TraverseOptions = Parameters<typeof traverseEntity>[1]
-type Model = TraverseOptions['schema']
-type Attribute = Parameters<
-  Parameters<typeof traverseEntity>[0]
->[0]['attribute']
-
-/** Strapi's model lookup: `undefined` for an unknown uid, such as a typo. */
-export type GetModel = (uid: string) => Model | undefined
+export type { GetModel }
 
 /** Fields holding one link, stored as a relative, slashed path. */
 const HREF_LIKE_FIELDS = new Set([
@@ -42,18 +40,6 @@ const URL_FIELDS = new Set(['url', 'videoUrl', 'externalUrl'])
 
 /** Fields holding source code, where a URL is an example, not a link. */
 const CODE_FIELDS = new Set(['code'])
-
-const CKEDITOR_FIELD = 'plugin::ckeditor5.CKEditor'
-
-/**
- * Only `customField` identifies a CKEditor field in both shapes: Strapi
- * rewrites its `type` from `customField` to `richtext` at startup. Field
- * names don't either: `heading`, `source` and `description` are CKEditor in
- * some components and plain in others.
- */
-function isCkeditorField(attribute: Attribute): boolean {
-  return attribute?.customField === CKEDITOR_FIELD
-}
 
 function normalizeText(text: string, attribute: Attribute) {
   // The upload strip goes first, so an upload on a site host keeps its upload

@@ -1,7 +1,7 @@
 import {
   getImageUrl,
   hasMediaValue,
-  ckeditorFieldToCompiledMarkdown,
+  plainTextFieldToMarkdown,
   serializeIntroProp,
   type BlockIntroInput
 } from '../../utils'
@@ -22,8 +22,9 @@ export function serialize(block: {
   }
 
   // Escape { and } so MDX doesn't try to parse them as JS expressions.
-  // CKEditor may hand back HTML; convert defensively like other text blocks.
-  const quote = escMdxBraces(ckeditorFieldToCompiledMarkdown(block.quote))
+  // quote is a plain-text field: a <br> in it is what the editor typed, so
+  // it is not trimmed. Pasted HTML is still converted, like other text blocks.
+  const quote = escMdxBraces(plainTextFieldToMarkdown(block.quote))
 
   const attrs: string[] = []
   const introAttr = serializeIntroProp(block.intro).trim()
