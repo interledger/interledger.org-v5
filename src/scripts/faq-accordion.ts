@@ -102,15 +102,10 @@ function titleColumnOf(item: HTMLElement): HTMLElement | null {
   return (section?.firstElementChild as HTMLElement | null) ?? null
 }
 
-/**
- * Desktop FAQ split with a stuck title column. Below the breakpoint, or when
- * the column is too tall to stick, nothing is pinned and the question is
- * snapped under the header instead.
- */
+/** Desktop FAQ split. The sticky title is not on screen below that breakpoint. */
 function holdsPosition(item: HTMLElement): boolean {
   const root = item.closest(ACCORDION_SELECTOR) as HTMLElement | null
   if (root?.dataset[HOLD_KEY] !== 'true') return false
-  if (titleColumnOf(item)?.hasAttribute(STICKY_OFF_ATTR)) return false
   return globalThis.matchMedia(DESKTOP_STICKY_QUERY).matches
 }
 
@@ -163,8 +158,10 @@ export function initFaqSplitSticky(root: ParentNode = document): void {
  */
 export function stickyUpwardRoom(item: HTMLElement): number {
   const section = item.closest(SPLIT_SECTION_SELECTOR) as HTMLElement | null
-  const column = section?.firstElementChild as HTMLElement | null
+  const column = titleColumnOf(item)
   if (!section || !column) return globalThis.scrollY
+  // Too tall to stick (initFaqSplitSticky): nothing is stuck to pull off.
+  if (column.hasAttribute(STICKY_OFF_ATTR)) return globalThis.scrollY
   const stickyTop = parseFloat(getComputedStyle(column).top)
   if (!Number.isFinite(stickyTop)) return globalThis.scrollY
   const sectionTop = section.getBoundingClientRect().top

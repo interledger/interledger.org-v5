@@ -317,6 +317,7 @@ describe('handleFaqItemClick', () => {
 
     const column = {
       stickyTop: '120px',
+      hasAttribute: () => false,
       getBoundingClientRect: () => ({ top: 120 })
     }
     const section = {
@@ -673,14 +674,13 @@ describe('sticky title column', () => {
   })
 
   it('unsticks a column taller than the window and re-checks on resize', () => {
-    const listeners: Record<string, () => void> = {}
-    vi.stubGlobal('addEventListener', (type: string, fn: () => void) => {
-      listeners[type] = fn
-    })
+    const addEventListener = vi.fn()
+    vi.stubGlobal('addEventListener', addEventListener)
+    const observe = vi.fn()
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        observe() {}
+        observe = observe
       }
     )
     const column = makeColumn(908)
@@ -697,41 +697,58 @@ describe('sticky title column', () => {
     expect(column.hasAttribute('data-faq-sticky-off')).toBe(true)
 
     vi.stubGlobal('innerHeight', 1100)
-    listeners.resize()
+    const onResize = addEventListener.mock.calls[0][1] as () => void
+    onResize()
     expect(column.hasAttribute('data-faq-sticky-off')).toBe(false)
 
     initFaqSplitSticky(root as unknown as ParentNode)
     expect(section.dataset.faqStickyReady).toBe('true')
+    expect(addEventListener).toHaveBeenCalledOnce()
+    expect(observe).toHaveBeenCalledOnce()
   })
 
-  it('snaps the question under the header when the column is not stuck', () => {
+  it('keeps the last question in place when the column is not stuck', () => {
     stubMatchMedia({ desktop: true })
     const scrollTo = vi.fn()
     vi.stubGlobal('__siteLenis', { scrollTo })
-    vi.stubGlobal('scrollY', 0)
-    vi.stubGlobal('getComputedStyle', () => ({ scrollMarginTop: '76px' }))
+    vi.stubGlobal('requestAnimationFrame', vi.fn())
+    vi.stubGlobal('scrollY', 6000)
+    vi.stubGlobal('innerHeight', 900)
+    vi.stubGlobal('getComputedStyle', (el: { stickyTop?: string }) => ({
+      scrollMarginTop: '80px',
+      top: el.stickyTop ?? 'auto'
+    }))
     const column = makeColumn(908)
     column.toggleAttribute('data-faq-sticky-off', true)
-    const section = { firstElementChild: column }
-    vi.stubGlobal('requestAnimationFrame', vi.fn())
-    const { item } = makeItem(false)
-    const last = makeItem(false).item
+    // Stuck, the column would allow 5px of upward scroll (see above).
+    const section = {
+      getBoundingClientRect: () => ({ top: 115 }),
+      firstElementChild: column
+    }
+    const a = makeItem(true)
+    a.item.dataset.faqExpanded = 'true'
+    a.panel.dataset.open = 'true'
+    const last = makeItem(false)
+    // Closing the long answer above lifts the last question 600px, off screen.
+    last.item.getBoundingClientRect = () =>
+      a.item.open ? { top: 400, bottom: 460 } : { top: -200, bottom: -140 }
     const accordion = {
       dataset: { faqHoldPosition: 'true' },
-      querySelectorAll: () => [item, last]
+      querySelectorAll: () => [a.item, last.item]
     }
-    item.getBoundingClientRect = () => ({ top: 500 })
-    item.closest = (selector: string) => {
+    const closest = (selector: string) => {
       if (selector === '[data-faq-split]') return section
       if (selector === '[data-faq-accordion]') return accordion
       return null
     }
+    a.item.closest = closest
+    last.item.closest = closest
 
     handleFaqItemClick(
-      item as unknown as HTMLDetailsElement,
-      [item] as unknown as HTMLDetailsElement[]
+      last.item as unknown as HTMLDetailsElement,
+      [a.item, last.item] as unknown as HTMLDetailsElement[]
     )
 
-    expect(scrollTo).toHaveBeenCalledWith(500 - 76, { immediate: true })
+    expect(scrollTo).toHaveBeenCalledWith(6000 - 600, { immediate: true })
   })
 })
