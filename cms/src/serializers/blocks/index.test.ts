@@ -31,6 +31,47 @@ describe('serializeContent', () => {
     expect(output).toContain('>\n\nGrant description.\n\n</TitleCard>')
   })
 
+  it('keeps a trailing <br> in a plain-text field', () => {
+    const output = serializeContent([
+      {
+        __component: 'blocks.report-section',
+        heading: 'Use of <br>\n',
+        reportText: [{ textType: 'Paragraph', textContent: 'Body.' }]
+      },
+      { __component: 'blocks.quote', quote: 'Say <br>\n' }
+    ])
+
+    // The heading escapes the tag, so it shows as text.
+    expect(output).toContain('## Use of \\<br\\>\n')
+    expect(output).toContain('Say <br>')
+  })
+
+  it('drops a trailing <br> from the rich-text fields serialized as entered', () => {
+    const output = serializeContent([
+      {
+        __component: 'blocks.blockquote',
+        quote: 'Quoted.',
+        source: 'Ada<br />\n'
+      },
+      {
+        __component: 'blocks.card-grid',
+        ariaLabel: 'Reasons',
+        variant: 'Info',
+        columns: 'Two',
+        cards: [
+          {
+            __component: 'blocks.info-card',
+            heading: 'Why',
+            body: 'Open.<br />'
+          }
+        ]
+      }
+    ])
+
+    expect(output).toContain('source="Ada"')
+    expect(output).toContain('>\n\nOpen.\n\n</InfoCard>')
+  })
+
   it('keeps a code sample exactly as entered', () => {
     expect(
       serializeContent([

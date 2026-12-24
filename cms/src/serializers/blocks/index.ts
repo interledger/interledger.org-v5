@@ -6,7 +6,7 @@
 import {
   toValidationError,
   SerializerFieldError,
-  trimTrailingLineBreaksDeep,
+  trimTrailingNewlinesDeep,
   type FieldError
 } from '../../utils'
 import { serialize as carousel } from './carousel.serializer'
@@ -73,14 +73,16 @@ const SERIALIZERS: Record<string, (block: unknown) => string> = {
 // `<br />` or a blank line on purpose.
 const VERBATIM_BLOCKS: ReadonlySet<string> = new Set(['blocks.code-block'])
 
-// A line break an editor left at the end of a block field would render as a
-// stray blank line, so no prose serializer sees one.
+// A newline an editor left at the end of a block field would render as a
+// stray blank line, so no prose serializer sees one. Only newlines: whether a
+// trailing `<br>` is a break depends on the field, so the serializers of
+// rich-text fields drop it themselves (trimTrailingLineBreaks).
 function trimTrailingLineBreaksForExport<T extends { __component: string }>(
   block: T
 ): T {
   return VERBATIM_BLOCKS.has(block.__component)
     ? block
-    : trimTrailingLineBreaksDeep(block)
+    : trimTrailingNewlinesDeep(block)
 }
 
 /**

@@ -112,8 +112,11 @@ export {
   ckeditorFieldToCompiledMarkdown,
   ckeditorFieldToParsedMarkdown,
   formatBlockquote,
+  trimTrailingNewlines,
+  trimTrailingNewlinesDeep,
   trimTrailingLineBreaks,
-  trimTrailingLineBreaksDeep,
+  isBlankRichText,
+  plainTextFieldToMarkdown,
   uidToLogLabel
 } from './mdx'
 export {

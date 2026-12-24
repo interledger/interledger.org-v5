@@ -3,7 +3,9 @@ import {
   SerializerFieldError,
   getImageUrl,
   hasMediaValue,
+  isBlankRichText,
   serializeIntroProp,
+  trimTrailingLineBreaks,
   type BlockIntroInput,
   type FieldError
 } from '../../utils'
@@ -118,7 +120,7 @@ function validateCard(
   if (variant === 'Info') {
     const hasImage =
       Boolean(card.imageSrc?.trim()) || hasMediaValue(card.image as never)
-    const body = (card.body ?? '').trim()
+    const body = trimTrailingLineBreaks((card.body ?? '').trim())
     if (hasImage && body) {
       fieldErrors.push({
         message: `${label} cannot have both a cover image and body text. Use one or the other.`,
@@ -133,7 +135,7 @@ function validateCard(
   }
 
   if (variant === 'Title' || variant === 'Resource') {
-    if (!card.description?.trim()) {
+    if (isBlankRichText(card.description ?? '')) {
       fieldErrors.push({
         message: `${label} is missing description`,
         path: [...pathPrefix, 'description']
@@ -384,7 +386,8 @@ function serializeCard(card: CardGridCard, variant: CardGridVariant): string {
     let attrs = headingAttr
     if (src) attrs += ` imageSrc="${esc(src)}"`
     if (alt) attrs += ` imageAlt="${esc(alt)}"`
-    const body = (card.body ?? '').trim()
+    // body and description are CKEditor fields: a trailing <br> is a break.
+    const body = trimTrailingLineBreaks((card.body ?? '').trim())
     if (src) return `<InfoCard${attrs} />`
     return `<InfoCard${attrs}>\n\n${escMdxBraces(body)}\n\n</InfoCard>`
   }
@@ -394,14 +397,18 @@ function serializeCard(card: CardGridCard, variant: CardGridVariant): string {
   }
 
   if (variant === 'Resource') {
-    const description = escMdxBraces(card.description ?? '')
+    const description = escMdxBraces(
+      trimTrailingLineBreaks(card.description ?? '')
+    )
     return `<ResourceCard${headingAttr}${serializeCtaAttrs(getSecondaryCta(card, variant))}>\n\n${description}\n\n</ResourceCard>`
   }
 
   const subheadingAttr = card.subHeading
     ? ` subheading="${esc(card.subHeading)}"`
     : ''
-  const description = escMdxBraces(card.description ?? '')
+  const description = escMdxBraces(
+    trimTrailingLineBreaks(card.description ?? '')
+  )
   const secondCtaAttrs = card.secondSecondaryCta
     ? serializeCtaAttrs(card.secondSecondaryCta, 'secondButton')
     : ''

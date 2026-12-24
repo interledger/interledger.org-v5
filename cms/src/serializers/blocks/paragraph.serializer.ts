@@ -1,3 +1,5 @@
+import { trimTrailingLineBreaks } from '../../utils'
+
 export function serialize(block: {
   content: string
   alignment?: string
@@ -6,6 +8,8 @@ export function serialize(block: {
     block.alignment && block.alignment !== 'left'
       ? ` alignment="${block.alignment}"`
       : ''
-  if (!block.content) throw new Error('Paragraph block is missing content')
-  return `<Paragraph${alignmentAttr}>\n\n${block.content}\n\n</Paragraph>`
+  // content is a CKEditor field, so a trailing <br> is a line break too.
+  const content = trimTrailingLineBreaks(block.content ?? '')
+  if (!content.trim()) throw new Error('Paragraph block is missing content')
+  return `<Paragraph${alignmentAttr}>\n\n${content}\n\n</Paragraph>`
 }
