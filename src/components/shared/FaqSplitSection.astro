@@ -5,8 +5,8 @@
  * through it: the grant page's FAQ section and the custom-page FAQ block
  * (INTORG-1477).
  *
- * Desktop: intro and button max 40%, sticky; the accordion max 60%, 120
- * apart. Tablet and mobile: stacked, intro → button → accordion. It owns its
+ * Desktop: intro and button max 40%, sticky while they fit the window; the
+ * accordion max 60%, 120 apart. Tablet and mobile: stacked, intro → button → accordion. It owns its
  * spacing like any intro block; the page stack (utilities/spacing.css)
  * leaves its gaps to it.
  */
@@ -58,7 +58,11 @@ const cta =
   aria-label={ariaLabel}
   class="flex flex-col gap-3xl desktop:grid desktop:grid-cols-[2fr_3fr] desktop:items-start desktop:gap-6xl"
 >
-  <div class="flex flex-col desktop:sticky desktop:top-6xl">
+  <!-- Sticky on desktop only while the whole column fits the window
+       (initFaqSplitSticky), so a tall intro never hides its own button. -->
+  <div
+    class="flex flex-col desktop:sticky desktop:top-6xl desktop:data-faq-sticky-off:static"
+  >
     <BlockIntro intro={intro} headingId={headingId} />
     {cta && <div class="pt-xl desktop:pt-2xl">
       <LinkButton
@@ -94,7 +98,8 @@ const cta =
 </section>
 
 <script>
-  import { initFaqAccordion } from '@/scripts/faq-accordion'
+  import { initFaqAccordion, initFaqSplitSticky } from '@/scripts/faq-accordion'
 
   initFaqAccordion()
+  initFaqSplitSticky()
 </script>

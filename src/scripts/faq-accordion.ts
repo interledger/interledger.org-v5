@@ -28,6 +28,9 @@ const HOLD_KEY = 'faqHoldPosition'
 const SPLIT_SECTION_SELECTOR = '[data-faq-split]'
 // The split's title column is `desktop:sticky`. Same tier as tailwind.config.mjs.
 const DESKTOP_STICKY_QUERY = '(min-width: 1200px)'
+// Set on the title column when it is taller than the window can show while
+// stuck. The column's `desktop:data-faq-sticky-off:static` then unsticks it.
+const STICKY_OFF_ATTR = 'data-faq-sticky-off'
 
 /** Unique `<details name>` so exclusive grouping stays inside one accordion. */
 export function faqAccordionGroupName(): string {
@@ -94,11 +97,63 @@ function isLastAccordionItem(item: HTMLElement): boolean {
   return items.length > 0 && items[items.length - 1] === item
 }
 
-/** Desktop FAQ split. The sticky title is not on screen below that breakpoint. */
+function titleColumnOf(item: HTMLElement): HTMLElement | null {
+  const section = item.closest(SPLIT_SECTION_SELECTOR) as HTMLElement | null
+  return (section?.firstElementChild as HTMLElement | null) ?? null
+}
+
+/**
+ * Desktop FAQ split with a stuck title column. Below the breakpoint, or when
+ * the column is too tall to stick, nothing is pinned and the question is
+ * snapped under the header instead.
+ */
 function holdsPosition(item: HTMLElement): boolean {
   const root = item.closest(ACCORDION_SELECTOR) as HTMLElement | null
   if (root?.dataset[HOLD_KEY] !== 'true') return false
+  if (titleColumnOf(item)?.hasAttribute(STICKY_OFF_ATTR)) return false
   return globalThis.matchMedia(DESKTOP_STICKY_QUERY).matches
+}
+
+/**
+ * Whether the whole title column fits in the window while stuck at its
+ * offset. A taller one would hide its own bottom, often the button, for as
+ * long as it stays stuck. Intro heights run from about 350px to over 1000px,
+ * so no single viewport-height breakpoint can decide this.
+ */
+export function stickyColumnFits(column: HTMLElement): boolean {
+  const stickyTop = parseFloat(getComputedStyle(column).top)
+  const offset = Number.isFinite(stickyTop) ? stickyTop : 0
+  return offset + column.offsetHeight <= globalThis.innerHeight
+}
+
+function updateStickyColumn(column: HTMLElement): void {
+  column.toggleAttribute(STICKY_OFF_ATTR, !stickyColumnFits(column))
+}
+
+/**
+ * Keep each FAQ split's title column sticky only while it fits the window.
+ * Re-checked when the window or the column resizes (fonts loading, a wrap at
+ * a new width). Unsticking does not change the column's height, so the check
+ * cannot flip back and forth. Without JS the column stays sticky.
+ */
+export function initFaqSplitSticky(root: ParentNode = document): void {
+  const columns = Array.from(
+    root.querySelectorAll<HTMLElement>(SPLIT_SECTION_SELECTOR)
+  )
+    .filter((section) => section.dataset.faqStickyReady !== 'true')
+    .map((section) => {
+      section.dataset.faqStickyReady = 'true'
+      return section.firstElementChild as HTMLElement | null
+    })
+    .filter((column): column is HTMLElement => column !== null)
+  if (columns.length === 0) return
+
+  const updateAll = () => columns.forEach(updateStickyColumn)
+  updateAll()
+  globalThis.addEventListener('resize', updateAll)
+  if (typeof ResizeObserver === 'undefined') return
+  const observer = new ResizeObserver(updateAll)
+  columns.forEach((column) => observer.observe(column))
 }
 
 /**
