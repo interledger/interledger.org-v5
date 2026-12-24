@@ -1905,10 +1905,13 @@ async function configureFieldLabels(strapi: StrapiInstance) {
         'One button, or two side by side. On mobile they stack and both go full width.'
     },
     'shared.block-intro': {
-      heading: 'Optional. The block title, shown as an H2.',
+      // Shared by every block's intro, so a per-block rule goes here too:
+      // Strapi shows no description on a component field itself.
+      heading:
+        'The block title, shown as an H2. Optional, except in a FAQ block.',
       subheading: 'Optional. Shown as an H3 under the heading, or on its own.',
       description:
-        'Optional. Short text under the heading; links and bold allowed.'
+        'Short text under the heading; links and bold allowed. Optional, except in a FAQ block.'
     },
     'shared.cta-link': {
       link: LINK_FIELD_DESCRIPTION,
@@ -1927,8 +1930,6 @@ async function configureFieldLabels(strapi: StrapiInstance) {
       href: LINK_FIELD_DESCRIPTION
     },
     'blocks.faq': {
-      intro:
-        'Required: a heading and a description. They show beside the questions on desktop and above them on mobile.',
       ctaText:
         'Optional button under the intro. Set both text and link, or neither.',
       ctaLink: LINK_FIELD_DESCRIPTION,
@@ -2627,7 +2628,10 @@ async function configureLayouts(strapi: StrapiInstance) {
     'blocks.report-text': 'textType',
     // Collapsed repeatable rows show the button label rather than a generic
     // "CTA Button", so an editor can see both buttons without expanding them.
-    'shared.cta-button': 'text'
+    'shared.cta-button': 'text',
+    // Without this Strapi picks the first text field, ctaText, and the
+    // collapsed block reads "FAQ - Join now". Keep it a plain "FAQ".
+    'blocks.faq': 'id'
   }
 
   const contentTypeService = plugin.service('content-types') as
