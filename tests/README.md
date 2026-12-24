@@ -17,23 +17,48 @@ pnpm exec playwright install --with-deps
 
 ## Running tests
 
-The config starts (or reuses) the Astro dev server on **port 1103** with `pnpm exec astro dev --host 127.0.0.1 --ignore-lock`, which keeps the dev process in the foreground when stdin closes (Playwright, or an AI coding agent that would otherwise background it).
+The suite runs against the built site in `dist/`, not `astro dev`. Build the site first:
+
+```sh
+pnpm run test:e2e:build   # IMAGE_CDN=on pnpm run build
+pnpm run test:e2e
+```
+
+Run the build again after you change `src/` or content. The tests do not rebuild, so an old build gives old results.
+
+Playwright starts `tests/utils/serveDist.mjs` on **port 1104**. The port is not 1103, so a running `pnpm start` dev server is never reused by mistake. The script serves `dist/` through `netlify dev`, so the tests see what Netlify does:
+
+- `_redirects` rules apply, including the rules Astro adds.
+- A missing page returns HTTP 404 and shows the custom 404 page.
+- `/.netlify/images` URLs return transformed images.
+
+`netlify dev` does not apply the `[[headers]]` rules from `netlify.toml` or the build plugins. Those are checked on the deploy preview.
+
+Do not start `netlify dev` without `--command`. It then runs `[dev] command` from `netlify.toml`, which rebuilds the site and overwrites `dist/`. `serveDist.mjs` passes a command that does nothing.
 
 | Command                    | What it does                                     |
 | :------------------------- | :----------------------------------------------- |
-| `pnpm run test:e2e`        | Run the suite headlessly                         |
+| `pnpm run test:e2e:build`  | Build the site the suite tests                   |
+| `pnpm run test:e2e`        | Run the suite headlessly in all browsers         |
 | `pnpm run test:e2e:ui`     | Interactive Playwright UI                        |
 | `pnpm run test:e2e:report` | Open the last HTML report (`playwright-report/`) |
 
 Useful flags:
 
 ```sh
+pnpm exec playwright test --project=chromium
 pnpm exec playwright test --headed
 pnpm exec playwright test tests/e2e/baseline.spec.ts
 pnpm exec playwright test -g "404"
 ```
 
-If a server is already running at `http://127.0.0.1:1103`, local runs reuse it (`reuseExistingServer`). In CI a fresh server is always started.
+If a server is already running at `http://localhost:1104`, local runs reuse it (`reuseExistingServer`). In CI a fresh server is always started.
+
+## Browsers and CI
+
+The suite runs in Chromium, Firefox and WebKit (desktop). In CI, `.github/workflows/playwright.yml` runs one job per browser on PRs to `staging` and `playground`. Each job builds the site, runs its browser and uploads `playwright-report/` and `test-results/` as the `playwright-<browser>` artifact.
+
+A failed test keeps a screenshot, a trace and a video in `test-results/`. Open a trace with `pnpm exec playwright show-trace <path>/trace.zip`.
 
 ## Folder structure
 
@@ -89,6 +114,6 @@ test('blog index loads', async ({ page }) => {
 
 - Prefer role/label locators (`getByRole`) over brittle CSS when possible.
 - Internal page URLs end with `/` (site convention).
-- In `astro dev`, a missing page keeps the requested URL and renders the custom 404 content (the “Page not found” heading). The response is often HTTP 200, so assert that heading rather than a 404 status. Netlify applies a real 404 status via `public/_redirects`.
+- A missing page keeps the requested URL, renders the custom 404 page and returns HTTP 404. Assert both the status and the heading.
 - Keep application code (`src/`) out of E2E PRs unless the product behavior itself must change.
 - Run `pnpm run format` and `pnpm run lint` before opening a PR. Target branch: `staging`.

@@ -1,12 +1,10 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Locator, Page, Response } from '@playwright/test'
 import { NONEXISTENT_PATH } from '../utils/urls'
 
 /**
  * Page Object for the custom 404 experience (`src/pages/404.astro`).
- *
- * In `astro dev`, a missing URL stays on the requested path and renders this
- * content (often HTTP 200). Netlify's `public/_redirects` is what forces a
- * real 404 status. Assert the heading, not the status code.
+ * A missing URL keeps the requested path, renders this page and answers with
+ * HTTP 404, as on Netlify.
  */
 export class NotFoundPage {
   readonly page: Page
@@ -25,7 +23,9 @@ export class NotFoundPage {
     })
   }
 
-  async gotoNonexistent(path: string = NONEXISTENT_PATH): Promise<void> {
-    await this.page.goto(path)
+  async gotoNonexistent(
+    path: string = NONEXISTENT_PATH
+  ): Promise<Response | null> {
+    return this.page.goto(path)
   }
 }
