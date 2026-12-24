@@ -4,34 +4,12 @@ import { HomePage } from '../pages/HomePage'
 import { fetchBlogIndex } from '../utils/blogIndex'
 import { horizontalOverflow, textOutsideGutter } from '../utils/layout'
 import { firstSubmenuLink } from '../utils/siteData'
-import { NONEXISTENT_PATH } from '../utils/urls'
-
-interface LayoutCase {
-  path: string
-  status: number
-}
-
-/**
- * One page per main template. Paths are routes from code, not content.
- * The status check makes sure a layout test measures the template it names,
- * not the 404 page.
- */
-const LAYOUT_CASES: LayoutCase[] = [
-  { path: '/', status: 200 },
-  { path: '/about-us/', status: 200 },
-  { path: '/blog/', status: 200 },
-  { path: '/grant/grantee-directory/', status: 200 },
-  { path: '/contact/', status: 200 },
-  { path: '/summit/', status: 200 },
-  { path: '/hackathon/overview/', status: 200 },
-  { path: '/es/', status: 200 },
-  { path: NONEXISTENT_PATH, status: 404 }
-]
+import { TEMPLATE_PAGES, type TemplatePage } from '../utils/urls'
 
 /** Opens `path`, checks its status and heading, then checks the layout. */
 async function expectPageFitsScreen(
   page: Page,
-  { path, status }: LayoutCase
+  { path, status }: TemplatePage
 ): Promise<void> {
   const response = await page.goto(path)
   expect(response?.status()).toBe(status)
@@ -63,11 +41,11 @@ test.describe('Mobile layout and navigation', () => {
     await expect(menuToggle).toHaveAttribute('aria-expanded', 'false')
   })
 
-  for (const layoutCase of LAYOUT_CASES) {
-    test(`${layoutCase.path} fits the screen and keeps text off the edges`, async ({
+  for (const templatePage of TEMPLATE_PAGES) {
+    test(`${templatePage.path} fits the screen and keeps text off the edges`, async ({
       page
     }) => {
-      await expectPageFitsScreen(page, layoutCase)
+      await expectPageFitsScreen(page, templatePage)
     })
   }
 
