@@ -1,35 +1,7 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
 import { normalizeRelativeLinksInDocumentData } from '@/utils'
-
-type Model = NonNullable<
-  Parameters<typeof normalizeRelativeLinksInDocumentData>[1]
->
-
-const SRC_DIR = fileURLToPath(new URL('..', import.meta.url))
-
-/**
- * Reads a model from the real schema JSON, so the fixtures exercise the
- * fields as the CMS declares them. Plugin models have no file here, so a media
- * value is passed through untouched. At runtime Strapi does return the upload
- * file model and its strings are normalized too, as before INTORG-1300: its
- * file `url` never gains a slash, and a save reads only the media `id`. Any
- * other unknown uid throws, so a typo in a fixture fails loudly.
- */
-function getModel(uid: string): Model | undefined {
-  if (uid.startsWith('plugin::')) return undefined
-  const contentType = uid.match(/^api::([\w-]+)\.\1$/)?.[1]
-  const file = contentType
-    ? `api/${contentType}/content-types/${contentType}/schema.json`
-    : `components/${uid.replace('.', '/')}.json`
-  const { attributes } = JSON.parse(readFileSync(SRC_DIR + file, 'utf8'))
-  return {
-    uid,
-    modelType: contentType ? 'contentType' : 'component',
-    attributes
-  }
-}
+import type { Model } from './documentSchema'
+import { getSchemaModel as getModel } from '../testing/schemaModels'
 
 function normalize(uid: string, data: Record<string, unknown>) {
   return normalizeRelativeLinksInDocumentData(data, getModel(uid), getModel)

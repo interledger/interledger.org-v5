@@ -278,6 +278,25 @@ export function sanitizeCardGridsInDocumentData(
   sanitizeCardGridsInContent(data.followUpContent)
 }
 
+/**
+ * A copy of `data` with inactive card-grid variants dropped, for a check that
+ * must judge the document as it will be exported without changing what is
+ * written. Returns `data` itself when the grids can't be sanitized: that case
+ * is reported by the create/update path, not by such a check.
+ */
+export function withCardGridsSanitized<T extends Record<string, unknown>>(
+  data: T | undefined
+): T | undefined {
+  if (!data) return data
+  const copy = structuredClone(data)
+  try {
+    sanitizeCardGridsInDocumentData(copy)
+    return copy
+  } catch {
+    return data
+  }
+}
+
 export function validateCardGrid(block: CardGridSerializeInput): FieldError[] {
   const fieldErrors: FieldError[] = []
 

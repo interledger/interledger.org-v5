@@ -26,7 +26,8 @@ import { serialize as numberTiles } from './number-tiles.serializer'
 import {
   serialize as cardGrid,
   sanitizeCardGridsInContent,
-  sanitizeCardGridsInDocumentData
+  sanitizeCardGridsInDocumentData,
+  withCardGridsSanitized
 } from './card-grid.serializer'
 import { serialize as agenda } from './agenda.serializer'
 import { serialize as faq } from './faq.serializer'
@@ -39,7 +40,7 @@ import { serialize as internalAdvert } from './internal-advert.serializer'
 import { serialize as donationCards } from './donation-cards.serializer'
 import { serialize as timeline } from './timeline.serializer'
 
-export { sanitizeCardGridsInDocumentData }
+export { sanitizeCardGridsInDocumentData, withCardGridsSanitized }
 
 const SERIALIZERS: Record<string, (block: unknown) => string> = {
   'blocks.carousel': carousel,

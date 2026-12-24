@@ -461,3 +461,7 @@ export {
   normalizeRelativeLinksInDocumentData,
   type GetModel
 } from './documentLinks'
+export {
+  validateRequiredTextInDocumentData,
+  BLANK_REQUIRED_TEXT_MESSAGE
+} from './requiredText'

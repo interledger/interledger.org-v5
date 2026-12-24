@@ -154,6 +154,15 @@ describe('report-section serializer', () => {
     ).toThrow(SerializerFieldError)
   })
 
+  it('throws when a Disclaimer holds only line breaks', () => {
+    expect(() =>
+      serialize({
+        heading: 'Notes',
+        reportText: [{ textType: 'Disclaimer', textDisclaimer: '<br />\n' }]
+      })
+    ).toThrow(SerializerFieldError)
+  })
+
   it('throws when a References block is missing textContent', () => {
     expect(() =>
       serialize({
