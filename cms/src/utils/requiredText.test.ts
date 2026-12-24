@@ -101,6 +101,44 @@ describe('validateRequiredTextInDocumentData', () => {
     ).toBeUndefined()
   })
 
+  it('leaves everything inside a conditional component to its block', async () => {
+    const reportWith = (textType: string) => ({
+      content: [
+        {
+          __component: 'blocks.report-section',
+          heading: 'Downloads',
+          reportText: [
+            {
+              textType,
+              textContent: 'Kept.',
+              buttonCta: { text: '\n', link: '/reports/full.pdf' }
+            }
+          ]
+        }
+      ]
+    })
+    // buttonCta shows only for a Button item, and its text has no condition
+    // of its own. Hidden, the export ignores it; shown, the report serializer
+    // rejects a blank button text (validateButtonCta).
+    expect(
+      await validate('api::report.report', reportWith('Paragraph'))
+    ).toBeUndefined()
+    expect(
+      await validate('api::report.report', reportWith('Button'))
+    ).toBeUndefined()
+  })
+
+  it('keeps a code block exactly as entered, whitespace included', async () => {
+    expect(
+      await errorPaths(PAGE, {
+        content: [
+          { __component: 'blocks.code-block', code: '\n', language: 'html' },
+          { __component: 'blocks.paragraph', content: '\n' }
+        ]
+      })
+    ).toEqual(['content.1.content'])
+  })
+
   it('checks only the fields the data carries', async () => {
     expect(await validate(BLOG, { featured: true })).toBeUndefined()
   })

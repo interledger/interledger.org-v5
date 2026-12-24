@@ -135,6 +135,20 @@ describe('report-section serializer', () => {
     ).toThrow(SerializerFieldError)
   })
 
+  it('throws when a Button block text holds only a line break', () => {
+    expect(() =>
+      serialize({
+        heading: 'Downloads',
+        reportText: [
+          {
+            textType: 'Button',
+            buttonCta: { text: '\n', link: '/reports/full.pdf' }
+          }
+        ]
+      })
+    ).toThrow(SerializerFieldError)
+  })
+
   it('throws when a Button block has conflicting external and document flags', () => {
     expect(() =>
       serialize({

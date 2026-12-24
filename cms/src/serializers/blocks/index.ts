@@ -7,6 +7,7 @@ import {
   toValidationError,
   SerializerFieldError,
   trimTrailingNewlinesDeep,
+  VERBATIM_BLOCK_COMPONENTS,
   type FieldError
 } from '../../utils'
 import { serialize as carousel } from './carousel.serializer'
@@ -70,10 +71,6 @@ const SERIALIZERS: Record<string, (block: unknown) => string> = {
   'blocks.timeline': timeline
 }
 
-// Blocks whose fields are exported verbatim. A code sample may end in a
-// `<br />` or a blank line on purpose.
-const VERBATIM_BLOCKS: ReadonlySet<string> = new Set(['blocks.code-block'])
-
 // A newline an editor left at the end of a block field would render as a
 // stray blank line, so no prose serializer sees one. Only newlines: whether a
 // trailing `<br>` is a break depends on the field, so the serializers of
@@ -81,7 +78,7 @@ const VERBATIM_BLOCKS: ReadonlySet<string> = new Set(['blocks.code-block'])
 function trimTrailingLineBreaksForExport<T extends { __component: string }>(
   block: T
 ): T {
-  return VERBATIM_BLOCKS.has(block.__component)
+  return VERBATIM_BLOCK_COMPONENTS.has(block.__component)
     ? block
     : trimTrailingNewlinesDeep(block)
 }

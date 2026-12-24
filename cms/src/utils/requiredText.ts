@@ -18,7 +18,7 @@ import {
   type Model,
   type TraverseOptions
 } from './documentSchema'
-import { isBlankRichText } from './mdx'
+import { isBlankRichText, VERBATIM_BLOCK_COMPONENTS } from './mdx'
 
 export const BLANK_REQUIRED_TEXT_MESSAGE =
   "This field is required, and line breaks or spaces on their own don't count as text. Enter some text."
@@ -26,8 +26,9 @@ export const BLANK_REQUIRED_TEXT_MESSAGE =
 /**
  * A field shown only under a condition, such as the Report Text fields that
  * depend on `textType`. Strapi skips a hidden one's `required` rule, so this
- * check leaves all of them to the block's own validation, which knows which
- * one is showing (the report-section serializer).
+ * check leaves all of them, and everything inside them (a hidden `buttonCta`
+ * and its `text`), to the block's own validation, which knows which one is
+ * showing (the report-section serializer).
  */
 function isConditional(attribute: Attribute): boolean {
   return Boolean(
@@ -65,9 +66,12 @@ export async function validateRequiredTextInDocumentData(
 
   const fieldErrors: FieldError[] = []
   await traverseEntity(
-    ({ value, attribute, path }) => {
+    ({ key, value, attribute, path, schema: owner }, { remove }) => {
+      // Removing the key from the walk's own copy skips its subtree; the
+      // saved data is untouched.
+      if (isConditional(attribute)) return remove(key)
+      if (VERBATIM_BLOCK_COMPONENTS.has(owner.uid)) return
       if (typeof value !== 'string' || !attribute?.required) return
-      if (isConditional(attribute)) return
       if (!exportsAsBlank(value, attribute)) return
       fieldErrors.push({
         path: toFieldPath(path.rawWithIndices ?? path.raw ?? ''),

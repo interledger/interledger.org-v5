@@ -114,6 +114,7 @@ export {
   formatBlockquote,
   trimTrailingNewlines,
   trimTrailingNewlinesDeep,
+  VERBATIM_BLOCK_COMPONENTS,
   trimTrailingLineBreaks,
   isBlankRichText,
   plainTextFieldToMarkdown,

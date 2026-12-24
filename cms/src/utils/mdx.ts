@@ -276,6 +276,15 @@ function removeTrailingBreakTag(text: string): string {
 }
 
 /**
+ * Blocks whose fields are exported exactly as entered: a code sample may end
+ * in a `<br />` or a blank line on purpose, and whitespace is valid code. The
+ * export skips their trim and the save check skips their blank rule.
+ */
+export const VERBATIM_BLOCK_COMPONENTS: ReadonlySet<string> = new Set([
+  'blocks.code-block'
+])
+
+/**
  * Removes the newlines an editor left at the end of a plain-text value, with
  * the whitespace around them. Exported, they render as a stray blank line. A
  * value that ends in spaces alone is returned unchanged, and so is a `<br>`:
