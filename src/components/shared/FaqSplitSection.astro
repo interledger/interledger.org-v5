@@ -1,0 +1,105 @@
+---
+/**
+ * The FAQ split (ADR-009, B5): intro and optional button in a left column,
+ * the accordion of <FaqItem> children on the right. Every FAQ block renders
+ * through it: the grant page's FAQ section and the custom-page FAQ block
+ * (INTORG-1477).
+ *
+ * Desktop: intro and button max 40%, sticky while they fit the window; the
+ * accordion max 60%, 120 apart. Tablet and mobile: stacked, intro → button → accordion. It owns its
+ * spacing like any intro block; the page stack (utilities/spacing.css)
+ * leaves its gaps to it.
+ */
+import Icon from '@/components/shared/Icon.astro'
+import LinkButton from '@/components/shared/LinkButton.astro'
+import BlockIntro from '@/components/shared/BlockIntro.astro'
+import type { BlockIntroData } from '@/types/blockIntro'
+import type { FaqCtaProps } from '@/types/faq'
+import { resolveCtaLink } from '@/utils'
+
+interface Props extends FaqCtaProps {
+  /** `data-component` value, so analytics and tests can tell the two apart. */
+  component: string
+  /** Already normalized (`normalizeBlockIntro`). */
+  intro: BlockIntroData | null
+  headingId?: string
+  ariaLabel?: string
+}
+
+const { component, intro, headingId, ariaLabel, ctaExternal, ctaDocument } =
+  Astro.props
+
+// Whitespace-only values are treated as absent, matching the CMS
+// validation and MDX export — otherwise a lone trimmed-empty CTA half
+// renders a broken button.
+const ctaText = Astro.props.ctaText?.trim() || undefined
+const ctaLink = Astro.props.ctaLink?.trim() || undefined
+
+// Icon by link kind (INTORG-938). The internal case shows no icon.
+const cta =
+  ctaText && ctaLink
+    ? {
+        text: ctaText,
+        ...resolveCtaLink({
+          url: ctaLink,
+          // Unset (null from the preview) lets resolveCtaLink infer it.
+          external: ctaExternal ?? undefined,
+          document: ctaDocument ?? undefined
+        })
+      }
+    : null
+---
+
+<section
+  data-component={component}
+  data-intro-variant="split-layout"
+  data-faq-split
+  aria-labelledby={headingId}
+  aria-label={ariaLabel}
+  class="flex flex-col gap-3xl desktop:grid desktop:grid-cols-[2fr_3fr] desktop:items-start desktop:gap-6xl"
+>
+  <!-- Sticky on desktop only while the whole column fits the window
+       (initFaqSplitSticky), so a tall intro never hides its own button. -->
+  <div
+    class="flex flex-col desktop:sticky desktop:top-6xl desktop:data-faq-sticky-off:static"
+  >
+    <BlockIntro intro={intro} headingId={headingId} />
+    {cta && <div class="pt-xl desktop:pt-2xl">
+      <LinkButton
+        href={cta.href}
+        variant="secondary"
+        mode="auto"
+        external={cta.external}
+        document={cta.document}
+        iconSide={cta.icon ? 'right' : 'none'}
+        class="w-full mx-auto tablet:w-auto tablet:mx-0"
+        linkText={cta.text}
+        umamiLabel="button_cta"
+        umamiBaseComponent="faq"
+      >
+        {cta.text}
+        {cta.icon && <Icon name={cta.icon} slot="icon-right" />}
+      </LinkButton>
+    </div>}
+  </div>
+
+  <!-- Right column. data-faq-hold-position keeps a desktop click from
+       dragging the sticky title. Scroll anchoring stays off this column
+       only, so the title can still anchor. On desktop the first question
+       starts 16px below the top of the heading text, past the intro's own
+       top spacing. -->
+  <div
+    class="flex min-w-0 flex-col gap-lg [overflow-anchor:none] tablet:gap-xl desktop:pt-[calc(var(--intro-top)+var(--intro-h2-pt)+var(--spacing-lg))]"
+    data-faq-accordion
+    data-faq-hold-position="true"
+  >
+    <slot />
+  </div>
+</section>
+
+<script>
+  import { initFaqAccordion, initFaqSplitSticky } from '@/scripts/faq-accordion'
+
+  initFaqAccordion()
+  initFaqSplitSticky()
+</script>

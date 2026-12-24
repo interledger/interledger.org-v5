@@ -336,10 +336,14 @@ export interface FaqItem {
   answer: string
 }
 
-/** blocks.faq — accordion of question/answer pairs under an optional heading. */
+/** blocks.faq — the FAQ split: intro and optional button beside an accordion of question/answer pairs. */
 export interface FaqBlock extends StrapiBlockBase {
   __component: 'blocks.faq'
   intro?: SerializedBlockIntro
+  ctaText?: string
+  ctaLink?: string
+  ctaExternal?: boolean
+  ctaDocument?: boolean
   items: FaqItem[]
 }
 

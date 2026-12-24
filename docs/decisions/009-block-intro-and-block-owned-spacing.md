@@ -126,11 +126,11 @@ The real distance from the top of the block to the H2 text is the top spacer plu
 
 Variant overrides:
 
-| Variant          | Used by                                                                                                                                     | Differences from the table above                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Universal**    | PDF, Number tiles, Quote, Blockquote, Event card, Card Grid, Profile Grid, Logo carousel, FAQ, CTA strip, Image/Video, Agenda, Split layout | none                                                              |
-| **Button CTA**   | CTA buttons block                                                                                                                           | description spacer **0**                                          |
-| **Split layout** | Grant FAQ section                                                                                                                           | desktop: top spacer **0**, H2→H3 **40**, description spacer **0** |
+| Variant          | Used by                                                                                                                                | Differences from the table above                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Universal**    | PDF, Number tiles, Quote, Blockquote, Event card, Card Grid, Profile Grid, Logo carousel, CTA strip, Image/Video, Agenda, Split layout | none                                                              |
+| **Button CTA**   | CTA buttons block                                                                                                                      | description spacer **0**                                          |
+| **Split layout** | Grant FAQ section, FAQ block (since INTORG-1477)                                                                                       | desktop: top spacer **0**, H2→H3 **40**, description spacer **0** |
 
 Rules:
 
@@ -254,7 +254,7 @@ Each block below is: Universal intro ([A1](#a1-intro-every-block)), then its con
 - The grant FAQ section keeps its intro in the first column, with the Split layout intro variant, and its columns top-aligned.
 - Media is on the right, and its aspect ratio is **4:3**, the only ratio for now.
 - **In code** (D7): these rules are the `3:2` display ratio, the default for new blocks. Blocks saved with 2:1, 1:1 or 1:2, or with the image on the left, keep their current look on desktop.
-- **FAQ variant:** the grant page's FAQ section (`GrantFaqSection`, title + subtitle + description + CTA on the left, accordions on the right; e.g. `/grant/education/on-campus/`). It takes the Split layout intro and the 40 / 60 widths; its data model and accordion are unchanged.
+- **FAQ variant:** the grant page's FAQ section (`GrantFaqSection`, title + subtitle + description + CTA on the left, accordions on the right; e.g. `/grant/education/on-campus/`). It takes the Split layout intro and the 40 / 60 widths; its data model and accordion are unchanged. Since INTORG-1477 (2026-12) the custom-page FAQ block renders this variant too, through the shared `FaqSplitSection`; its intro heading and description are required, and it has the same optional CTA.
 
 **Tablet and mobile:** stacked, in the order **intro → text → buttons → media**, or **intro → buttons → FAQ** for the FAQ variant. Text and media are 24 / 32 apart, the paragraph-media spacing.
 
@@ -262,7 +262,7 @@ Each block below is: Universal intro ([A1](#a1-intro-every-block)), then its con
 
 - Media: radius 24. No wrapper padding: with the intro above the columns, the CTA-only media padding Figma draws is not used.
 - Buttons: as in B2.
-- The Split layout intro variant (now the grant FAQ section's only) drops the top and description spacers on desktop and uses a 40 H2→H3 spacer. On tablet and mobile it matches Universal. Both are intentional ([A1](#a1-intro-every-block)).
+- The Split layout intro variant (now the FAQ split's only: grant FAQ section and FAQ block) drops the top and description spacers on desktop and uses a 40 H2→H3 spacer. On tablet and mobile it matches Universal. Both are intentional ([A1](#a1-intro-every-block)).
 - **Figma is not the reference for widths and ratios here.** It can't express percentages, so its columns (`1fr 0.75fr`) and image sizes don't match. Follow the rules above. The 1px black border on the CTA image wrappers only highlights the padding; it is not part of the design.
 
 #### B6. Quote ([`5466:66281`](https://www.figma.com/design/Tjtpc6NlHguR9DUcemSVb5/ILF-New-Design?node-id=5466-66281)) and Blockquote ([`5467:66429`](https://www.figma.com/design/Tjtpc6NlHguR9DUcemSVb5/ILF-New-Design?node-id=5467-66429))
@@ -282,6 +282,7 @@ Each block below is: Universal intro ([A1](#a1-intro-every-block)), then its con
 #### B9. FAQ ([`5474:71806`](https://www.figma.com/design/Tjtpc6NlHguR9DUcemSVb5/ILF-New-Design?node-id=5474-71806))
 
 - The FAQ component stays as built: states, items and content are unchanged.
+- **Amended (INTORG-1477, 2026-12):** the FAQ block now renders as the FAQ split of [B5](#b5-split-layout-544163402-split-layout-intro), like the grant page's FAQ section, so every FAQ block looks and scrolls the same. It moves from the Universal intro variant to Split layout.
 
 #### B10. Number tiles ([`5471:67951`](https://www.figma.com/design/Tjtpc6NlHguR9DUcemSVb5/ILF-New-Design?node-id=5471-67951))
 

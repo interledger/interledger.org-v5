@@ -1577,6 +1577,10 @@ async function configureFieldLabels(strapi: StrapiInstance) {
     },
     'blocks.faq': {
       intro: 'Intro',
+      ctaText: 'Button Text',
+      ctaLink: 'Button Link',
+      ctaExternal: 'External Link',
+      ctaDocument: 'Document Download',
       items: 'Questions'
     },
     'blocks.faq-item': {
@@ -1901,10 +1905,13 @@ async function configureFieldLabels(strapi: StrapiInstance) {
         'One button, or two side by side. On mobile they stack and both go full width.'
     },
     'shared.block-intro': {
-      heading: 'Optional. The block title, shown as an H2.',
+      // Shared by every block's intro, so a per-block rule goes here too:
+      // Strapi shows no description on a component field itself.
+      heading:
+        'The block title, shown as an H2. Optional, except in a FAQ block.',
       subheading: 'Optional. Shown as an H3 under the heading, or on its own.',
       description:
-        'Optional. Short text under the heading; links and bold allowed.'
+        'Short text under the heading; links and bold allowed. Optional, except in a FAQ block.'
     },
     'shared.cta-link': {
       link: LINK_FIELD_DESCRIPTION,
@@ -1921,6 +1928,13 @@ async function configureFieldLabels(strapi: StrapiInstance) {
     },
     'navigation.menu-group': {
       href: LINK_FIELD_DESCRIPTION
+    },
+    'blocks.faq': {
+      ctaText:
+        'Optional button under the intro. Set both text and link, or neither.',
+      ctaLink: LINK_FIELD_DESCRIPTION,
+      ctaExternal: EXTERNAL_FLAG_DESCRIPTION,
+      ctaDocument: DOCUMENT_FLAG_DESCRIPTION
     },
     'blocks.grant-faq-section': {
       ctaLink: LINK_FIELD_DESCRIPTION,
@@ -2337,6 +2351,14 @@ async function configureLayouts(strapi: StrapiInstance) {
     ],
     'blocks.faq': [
       [{ name: 'intro', size: 12 }],
+      [
+        { name: 'ctaText', size: 6 },
+        { name: 'ctaLink', size: 6 }
+      ],
+      [
+        { name: 'ctaExternal', size: 6 },
+        { name: 'ctaDocument', size: 6 }
+      ],
       [{ name: 'items', size: 12 }]
     ],
     'blocks.number-tiles': [
@@ -2606,7 +2628,10 @@ async function configureLayouts(strapi: StrapiInstance) {
     'blocks.report-text': 'textType',
     // Collapsed repeatable rows show the button label rather than a generic
     // "CTA Button", so an editor can see both buttons without expanding them.
-    'shared.cta-button': 'text'
+    'shared.cta-button': 'text',
+    // Without this Strapi picks the first text field, ctaText, and the
+    // collapsed block reads "FAQ - Join now". Keep it a plain "FAQ".
+    'blocks.faq': 'id'
   }
 
   const contentTypeService = plugin.service('content-types') as

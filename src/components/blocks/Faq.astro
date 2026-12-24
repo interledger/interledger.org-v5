@@ -1,19 +1,20 @@
 ---
 /**
- * FAQ block — an optional intro above an accordion of question/answer pairs.
- *
- * Full width within the page's content column; the block adds no width
- * constraint of its own (INTORG-909).
+ * FAQ block on custom pages (foundation, fundraising, summit, hackathon).
+ * Renders the same FAQ split as the grant page's FAQ section (INTORG-1477):
+ * the intro and optional button beside the accordion on desktop, stacked
+ * above it on mobile, with the same pinned-column scroll behaviour.
  */
+import FaqSplitSection from '@/components/shared/FaqSplitSection.astro'
+import FaqItem from '@/components/shared/FaqItem.astro'
 import {
   blockIntroA11y,
   parseMarkdown,
   normalizeBlockIntro,
   useTranslations
 } from '@/utils'
-import BlockIntro from '@/components/shared/BlockIntro.astro'
 import type { BlockIntroData } from '@/types/blockIntro'
-import FaqItem from '@/components/shared/FaqItem.astro'
+import type { FaqCtaProps } from '@/types/faq'
 import { faqAccordionGroupName } from '@/scripts/faq-accordion'
 
 interface StrapiFaqItem {
@@ -22,12 +23,13 @@ interface StrapiFaqItem {
   answer: string
 }
 
-interface Props {
+interface Props extends FaqCtaProps {
   intro?: BlockIntroData | null
+  /** Strapi preview only; MDX passes <FaqItem> children instead. */
   items?: StrapiFaqItem[]
 }
 
-const { items } = Astro.props
+const { items, ctaText, ctaLink, ctaExternal, ctaDocument } = Astro.props
 const intro = normalizeBlockIntro(Astro.props.intro)
 const { routeLocale } = Astro.locals
 const t = useTranslations(routeLocale)
@@ -59,29 +61,30 @@ const renderedItems = items
   : null
 ---
 
-<section
-  data-component="Faq"
-  data-intro-variant="universal"
-  aria-labelledby={headingId}
-  aria-label={ariaLabel}
+{/*
+  The preview hands over Strapi's stored `false` for an unticked flag; the
+  MDX export leaves it out, and resolveCtaLink infers "external" only when
+  the flag is unset. Mapping false to unset keeps the preview and the
+  published page in step.
+*/}
+<FaqSplitSection
+  component="Faq"
+  intro={intro}
+  headingId={headingId}
+  ariaLabel={ariaLabel}
+  ctaText={ctaText}
+  ctaLink={ctaLink}
+  ctaExternal={ctaExternal || undefined}
+  ctaDocument={ctaDocument || undefined}
 >
-  <BlockIntro intro={intro} headingId={headingId} />
-  <div class="flex w-full flex-col gap-xl" data-faq-accordion>
-    {renderedItems ? (
-      renderedItems.map((item) => <FaqItem
-        question={item.question}
-        group={faqGroup}
-      >
-        <Fragment set:html={item.answerHtml} />
-      </FaqItem>)
-    ) : (
-      <slot />
-    )}
-  </div>
-</section>
-
-<script>
-  import { initFaqAccordion } from '@/scripts/faq-accordion'
-
-  initFaqAccordion()
-</script>
+  {renderedItems ? (
+    renderedItems.map((item) => <FaqItem
+      question={item.question}
+      group={faqGroup}
+    >
+      <Fragment set:html={item.answerHtml} />
+    </FaqItem>)
+  ) : (
+    <slot />
+  )}
+</FaqSplitSection>

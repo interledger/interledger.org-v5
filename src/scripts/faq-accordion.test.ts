@@ -4,11 +4,13 @@ import {
   faqAccordionGroupName,
   handleFaqItemClick,
   initFaqAccordion,
+  initFaqSplitSticky,
   openFaqPanel,
   holdPositionScrollY,
   keepQuestionReadable,
   questionScrollDestination,
   scrollQuestionIntoView,
+  stickyColumnFits,
   stickyUpwardRoom
 } from './faq-accordion'
 
@@ -231,7 +233,7 @@ describe('handleFaqItemClick', () => {
     expect(b.item.scrollIntoView).not.toHaveBeenCalled()
   })
 
-  it('keeps a visible question still on a desktop grant FAQ', () => {
+  it('keeps a visible question still on a desktop FAQ split', () => {
     stubMatchMedia({ desktop: true })
     const scrollTo = vi.fn()
     vi.stubGlobal('__siteLenis', { scrollTo })
@@ -315,6 +317,7 @@ describe('handleFaqItemClick', () => {
 
     const column = {
       stickyTop: '120px',
+      hasAttribute: () => false,
       getBoundingClientRect: () => ({ top: 120 })
     }
     const section = {
@@ -324,7 +327,7 @@ describe('handleFaqItemClick', () => {
     const item = makeItem(false).item
     item.getBoundingClientRect = () => ({ top: 398, bottom: 460 })
     item.closest = (selector: string) => {
-      if (selector === '[data-component="GrantFaqSection"]') return section
+      if (selector === '[data-faq-split]') return section
       return null
     }
 
@@ -631,5 +634,121 @@ describe('initFaqAccordion', () => {
 
     expect(item.dataset.faqExpanded).toBe('true')
     expect(panel.dataset.open).toBe('true')
+  })
+})
+
+function makeColumn(height: number) {
+  const attrs = new Set<string>()
+  return {
+    offsetHeight: height,
+    stickyTop: '120px',
+    hasAttribute: (name: string) => attrs.has(name),
+    toggleAttribute: (name: string, force: boolean) => {
+      if (force) attrs.add(name)
+      else attrs.delete(name)
+      return force
+    }
+  }
+}
+
+describe('sticky title column', () => {
+  beforeEach(() => {
+    vi.stubGlobal('innerHeight', 700)
+    vi.stubGlobal('getComputedStyle', (el: { stickyTop?: string }) => ({
+      top: el.stickyTop ?? 'auto',
+      scrollMarginTop: '80px'
+    }))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('fits when the column and its offset are no taller than the window', () => {
+    expect(stickyColumnFits(makeColumn(580) as unknown as HTMLElement)).toBe(
+      true
+    )
+    expect(stickyColumnFits(makeColumn(581) as unknown as HTMLElement)).toBe(
+      false
+    )
+  })
+
+  it('unsticks a column taller than the window and re-checks on resize', () => {
+    const addEventListener = vi.fn()
+    vi.stubGlobal('addEventListener', addEventListener)
+    const observe = vi.fn()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = observe
+      }
+    )
+    const column = makeColumn(908)
+    const section = {
+      dataset: {} as Record<string, string>,
+      firstElementChild: column
+    }
+    const root = {
+      querySelectorAll: (selector: string) =>
+        selector === '[data-faq-split]' ? [section] : []
+    }
+
+    initFaqSplitSticky(root as unknown as ParentNode)
+    expect(column.hasAttribute('data-faq-sticky-off')).toBe(true)
+
+    vi.stubGlobal('innerHeight', 1100)
+    const onResize = addEventListener.mock.calls[0][1] as () => void
+    onResize()
+    expect(column.hasAttribute('data-faq-sticky-off')).toBe(false)
+
+    initFaqSplitSticky(root as unknown as ParentNode)
+    expect(section.dataset.faqStickyReady).toBe('true')
+    expect(addEventListener).toHaveBeenCalledOnce()
+    expect(observe).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the last question in place when the column is not stuck', () => {
+    stubMatchMedia({ desktop: true })
+    const scrollTo = vi.fn()
+    vi.stubGlobal('__siteLenis', { scrollTo })
+    vi.stubGlobal('requestAnimationFrame', vi.fn())
+    vi.stubGlobal('scrollY', 6000)
+    vi.stubGlobal('innerHeight', 900)
+    vi.stubGlobal('getComputedStyle', (el: { stickyTop?: string }) => ({
+      scrollMarginTop: '80px',
+      top: el.stickyTop ?? 'auto'
+    }))
+    const column = makeColumn(908)
+    column.toggleAttribute('data-faq-sticky-off', true)
+    // Stuck, the column would allow 5px of upward scroll (see above).
+    const section = {
+      getBoundingClientRect: () => ({ top: 115 }),
+      firstElementChild: column
+    }
+    const a = makeItem(true)
+    a.item.dataset.faqExpanded = 'true'
+    a.panel.dataset.open = 'true'
+    const last = makeItem(false)
+    // Closing the long answer above lifts the last question 600px, off screen.
+    last.item.getBoundingClientRect = () =>
+      a.item.open ? { top: 400, bottom: 460 } : { top: -200, bottom: -140 }
+    const accordion = {
+      dataset: { faqHoldPosition: 'true' },
+      querySelectorAll: () => [a.item, last.item]
+    }
+    const closest = (selector: string) => {
+      if (selector === '[data-faq-split]') return section
+      if (selector === '[data-faq-accordion]') return accordion
+      return null
+    }
+    a.item.closest = closest
+    last.item.closest = closest
+
+    handleFaqItemClick(
+      last.item as unknown as HTMLDetailsElement,
+      [a.item, last.item] as unknown as HTMLDetailsElement[]
+    )
+
+    expect(scrollTo).toHaveBeenCalledWith(6000 - 600, { immediate: true })
   })
 })

@@ -168,6 +168,51 @@ function stripInlineCode(text: string): string {
   return text.replace(/(`+)[\s\S]*?\1/g, '')
 }
 
+export interface FaqCtaFields {
+  ctaText?: unknown
+  ctaLink?: unknown
+  ctaExternal?: unknown
+  ctaDocument?: unknown
+}
+
+/**
+ * The button rules both FAQs share: the grant page's FAQ section and the
+ * custom-page FAQ block (INTORG-1477). The button is optional, but half of
+ * one is not: a label with no link is dead and a link with no label is
+ * unreadable, so flag the gap rather than silently dropping the button at
+ * render time (same rule as ctaStrip's secondary button in validateCtaStrip).
+ * `label` starts each message; `path` leads to the fields.
+ */
+export function validateFaqCtaFields(
+  fields: FaqCtaFields,
+  { label, path }: { label: string; path: Array<string | number> }
+): FieldError[] {
+  const hasText = isNonEmptyString(fields.ctaText)
+  const hasLink = isNonEmptyString(fields.ctaLink)
+  const fieldErrors: FieldError[] = []
+  if (hasText && !hasLink)
+    fieldErrors.push({
+      message: `${label}: Button Link is required when Button Text is set`,
+      path: [...path, 'ctaLink']
+    })
+  if (hasLink && !hasText)
+    fieldErrors.push({
+      message: `${label}: Button Text is required when Button Link is set`,
+      path: [...path, 'ctaText']
+    })
+  if (
+    hasConflictingCtaFlags({
+      external: Boolean(fields.ctaExternal),
+      document: Boolean(fields.ctaDocument)
+    })
+  )
+    fieldErrors.push({
+      message: `${label}: Pick either External Link or Document Download, not both`,
+      path: [...path, 'ctaDocument']
+    })
+  return fieldErrors
+}
+
 /**
  * Validate the optional faqSection component on a grant page.
  *
@@ -212,34 +257,12 @@ export function validateGrantPageFaqSection(
     })
   }
 
-  // The CTA is optional, but half of one is not: a label with no href is dead
-  // and an href with no label is unreadable, so flag the gap rather than
-  // silently dropping the button at render time (same rule as ctaStrip's
-  // secondary button in validateCtaStrip).
-  if (isNonEmptyString(ctaText) && !isNonEmptyString(ctaLink)) {
-    fieldErrors.push({
-      message: 'FAQ Section: Button Link is required when Button Text is set',
-      path: ['faqSection', 'ctaLink']
-    })
-  }
-  if (isNonEmptyString(ctaLink) && !isNonEmptyString(ctaText)) {
-    fieldErrors.push({
-      message: 'FAQ Section: Button Text is required when Button Link is set',
-      path: ['faqSection', 'ctaText']
-    })
-  }
-  if (
-    hasConflictingCtaFlags({
-      external: Boolean(ctaExternal),
-      document: Boolean(ctaDocument)
-    })
-  ) {
-    fieldErrors.push({
-      message:
-        'FAQ Section: Pick either External Link or Document Download, not both',
-      path: ['faqSection', 'ctaDocument']
-    })
-  }
+  fieldErrors.push(
+    ...validateFaqCtaFields(
+      { ctaText, ctaLink, ctaExternal, ctaDocument },
+      { label: 'FAQ Section', path: ['faqSection'] }
+    )
+  )
 
   if (!Array.isArray(items) || items.length < 2) {
     fieldErrors.push({
