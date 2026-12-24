@@ -285,6 +285,11 @@ const errorClasses = 'hidden mb-0 text-body-sm-standard text-red-600'
   const messageError = document.getElementById('message-error')
   let attemptedSubmit = false
 
+  // Native validation blocks the submit event, so the inline errors below
+  // would never show. The script validates instead. Without the script, the
+  // browser still checks the required fields.
+  if (form) form.noValidate = true
+
   // Success state
   const params = new URLSearchParams(window.location.search)
   if (params.get('success') === 'true') {
