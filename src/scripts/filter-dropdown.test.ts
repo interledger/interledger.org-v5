@@ -56,6 +56,7 @@ function fire(
 describe('bindFilterDropdown', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it('closes on Escape and returns focus to the summary', () => {
@@ -146,6 +147,17 @@ describe('bindFilterDropdown', () => {
     expect(details.open).toBe(true)
   })
 
+  it('closes when a press inside moves focus to a control outside', () => {
+    stubDocument()
+    const { details, listeners } = createDetails()
+    bindFilterDropdown(details as unknown as HTMLDetailsElement)
+
+    fire(listeners, 'pointerdown', {})
+    fire(listeners, 'focusout', { relatedTarget: new DomNode() })
+
+    expect(details.open).toBe(false)
+  })
+
   it('closes on focusout again once the press inside has ended', () => {
     vi.useFakeTimers()
     const documentListeners = stubDocument()
@@ -158,7 +170,6 @@ describe('bindFilterDropdown', () => {
     fire(listeners, 'focusout', { relatedTarget: null })
 
     expect(details.open).toBe(false)
-    vi.useRealTimers()
   })
 
   it('also ends the press on pointercancel', () => {
@@ -170,10 +181,9 @@ describe('bindFilterDropdown', () => {
     fire(listeners, 'pointerdown', {})
     fire(documentListeners, 'pointercancel', {})
     vi.runAllTimers()
-    fire(listeners, 'focusout', { relatedTarget: new DomNode() })
+    fire(listeners, 'focusout', { relatedTarget: null })
 
     expect(details.open).toBe(false)
-    vi.useRealTimers()
   })
 
   it('closes on a pointer press outside and ignores one inside', () => {
