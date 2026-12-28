@@ -133,6 +133,49 @@ describe('bindFilterDropdown', () => {
     expect(details.open).toBe(false)
   })
 
+  // Safari does not focus a clicked link, so the summary loses focus to the
+  // body. Closing then would hide the option before the click reaches it.
+  it('stays open when a press inside moves focus to the body', () => {
+    stubDocument()
+    const { details, listeners } = createDetails()
+    bindFilterDropdown(details as unknown as HTMLDetailsElement)
+
+    fire(listeners, 'pointerdown', {})
+    fire(listeners, 'focusout', { relatedTarget: null })
+
+    expect(details.open).toBe(true)
+  })
+
+  it('closes on focusout again once the press inside has ended', () => {
+    vi.useFakeTimers()
+    const documentListeners = stubDocument()
+    const { details, listeners } = createDetails()
+    bindFilterDropdown(details as unknown as HTMLDetailsElement)
+
+    fire(listeners, 'pointerdown', {})
+    fire(documentListeners, 'pointerup', {})
+    vi.runAllTimers()
+    fire(listeners, 'focusout', { relatedTarget: null })
+
+    expect(details.open).toBe(false)
+    vi.useRealTimers()
+  })
+
+  it('also ends the press on pointercancel', () => {
+    vi.useFakeTimers()
+    const documentListeners = stubDocument()
+    const { details, listeners } = createDetails()
+    bindFilterDropdown(details as unknown as HTMLDetailsElement)
+
+    fire(listeners, 'pointerdown', {})
+    fire(documentListeners, 'pointercancel', {})
+    vi.runAllTimers()
+    fire(listeners, 'focusout', { relatedTarget: new DomNode() })
+
+    expect(details.open).toBe(false)
+    vi.useRealTimers()
+  })
+
   it('closes on a pointer press outside and ignores one inside', () => {
     const documentListeners = stubDocument()
     const { details, inside } = createDetails()
