@@ -7,6 +7,10 @@ import {
   fetchGranteeIndex,
   granteeIndexPath
 } from '../utils/granteeIndex'
+import {
+  findBlogCategoryCase,
+  findGranteeYearCase
+} from '../utils/filterQueries'
 import type { Locale } from '../utils/siteData'
 
 const LOCALES: Locale[] = ['en', 'es']
@@ -23,16 +27,11 @@ function pickBlogPost(posts: BlogIndexEntry[], locale: Locale): BlogIndexEntry {
   return post
 }
 
-/** The first grantee that has a project with a year. */
-function pickGrantee(grantees: GranteeIndexEntry[]): {
-  grantee: GranteeIndexEntry
-  year: string
-} {
-  for (const grantee of grantees) {
-    const year = grantee.projects.find((project) => project.year)?.year
-    if (year) return { grantee, year }
-  }
-  throw new Error('The grantee index has no grantee with a project year')
+/** The first grantee in the index. */
+function pickGrantee(grantees: GranteeIndexEntry[]): GranteeIndexEntry {
+  const [grantee] = grantees
+  if (!grantee) throw new Error('The grantee index is empty')
+  return grantee
 }
 
 test.describe('Blog search', () => {
@@ -43,14 +42,16 @@ test.describe('Blog search', () => {
     }) => {
       const post = pickBlogPost(await fetchBlogIndex(request), locale)
       const search = new BlogSearchPage(page, locale)
+      const { nextPageLink } = new BlogIndexPage(page, locale)
       await search.goto()
+      await expect(nextPageLink).toBeVisible()
       await search.search(post.title)
 
       await expect(
         search.results.locator(`a[href="${post.postPath}"]`).first()
       ).toBeVisible()
       await expect(search.pagedList).toBeHidden()
-      await expect(new BlogIndexPage(page).nextPageLink).toBeHidden()
+      await expect(nextPageLink).toBeHidden()
     })
   }
 
@@ -82,25 +83,31 @@ test.describe('Blog search', () => {
     await expect(search.pagedList).toBeVisible()
   })
 
-  test('a category pill keeps the query and narrows the results', async ({
+  test('a category pill keeps the query and removes posts outside it', async ({
     page,
     request
   }) => {
-    const post = pickBlogPost(await fetchBlogIndex(request), 'en')
+    const found = findBlogCategoryCase(await fetchBlogIndex(request))
+    if (!found)
+      throw new Error('No query matches posts in and out of a category')
+    const { query, inside, outside, category } = found
     const search = new BlogSearchPage(page)
+    const postLink = (path: string) =>
+      search.results.locator(`a[href="${path}"]`).first()
     await search.goto()
-    await search.search(post.title)
+    await search.search(query)
+    await expect(postLink(inside.postPath)).toBeVisible()
+    await expect(postLink(outside.postPath)).toBeVisible()
 
-    const label = await search.categoryLabel(post.categories[0])
+    const label = await search.categoryLabel(category)
     await search.categoryFilter
       .getByRole('link', { name: label, exact: true })
       .click()
 
     await expect(page).toHaveURL(/\/category\//)
-    await expect(search.searchBox).toHaveValue(post.title)
-    await expect(
-      search.results.locator(`a[href="${post.postPath}"]`).first()
-    ).toBeVisible()
+    await expect(search.searchBox).toHaveValue(query)
+    await expect(postLink(inside.postPath)).toBeVisible()
+    await expect(postLink(outside.postPath)).toHaveCount(0)
   })
 })
 
@@ -110,7 +117,7 @@ test.describe('Grantee search', () => {
       page,
       request
     }) => {
-      const { grantee } = pickGrantee(await fetchGranteeIndex(request, locale))
+      const grantee = pickGrantee(await fetchGranteeIndex(request, locale))
       const search = new GranteeSearchPage(page, locale)
       await search.goto()
       await search.search(grantee.name)
@@ -141,23 +148,28 @@ test.describe('Grantee search', () => {
     )
   })
 
-  test('the year filter keeps the query, and clear restores the list', async ({
+  test('the year filter keeps the query and removes grantees outside it, and clear restores the list', async ({
     page,
     request
   }) => {
-    const { grantee, year } = pickGrantee(
-      await fetchGranteeIndex(request, 'en')
-    )
+    const found = findGranteeYearCase(await fetchGranteeIndex(request, 'en'))
+    if (!found)
+      throw new Error('No query matches grantees in and out of a year')
+    const { query, inside, outside, year } = found
     const search = new GranteeSearchPage(page)
     await search.goto()
-    await search.search(grantee.name)
+    await search.search(query)
+    await expect(search.grantee(inside.name)).toBeVisible()
+    await expect(search.grantee(outside.name)).toBeVisible()
 
     await search.yearFilter.click()
     await search.main.getByRole('link', { name: year, exact: true }).click()
 
-    await expect(page).toHaveURL(new RegExp(`/${year}/`))
-    await expect(search.searchBox).toHaveValue(grantee.name)
-    await expect(search.grantee(grantee.name)).toBeVisible()
+    // Compared as text: a year is data, so it never becomes a pattern.
+    await page.waitForURL((url) => url.pathname.endsWith(`/${year}/`))
+    await expect(search.searchBox).toHaveValue(query)
+    await expect(search.grantee(inside.name)).toBeVisible()
+    await expect(search.grantee(outside.name)).toHaveCount(0)
 
     await search.clearButton.click()
     await expect(search.searchBox).toHaveValue('')

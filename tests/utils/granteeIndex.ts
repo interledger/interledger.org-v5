@@ -4,7 +4,10 @@ import type { Locale } from './siteData'
 import { localizedPath } from './urls'
 
 /** The fields of `grantee-search-index.json` that the tests use. */
-export type GranteeIndexEntry = Pick<GranteeSearchEntry, 'name' | 'projects'>
+export type GranteeIndexEntry = Pick<
+  GranteeSearchEntry,
+  'name' | 'projects' | 'searchText'
+>
 
 /** Path of the grantee search index for `locale`. */
 export function granteeIndexPath(locale: Locale): string {

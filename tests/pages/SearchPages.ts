@@ -37,10 +37,12 @@ abstract class SearchPage {
     return this.page.getByRole('status')
   }
 
-  /** Types `query` and waits until the URL carries it. */
+  /** Types `query` and waits until the URL carries it. The page trims it. */
   async search(query: string): Promise<void> {
     await this.searchBox.fill(query)
-    await this.page.waitForURL((url) => url.searchParams.get('q') === query)
+    await this.page.waitForURL(
+      (url) => url.searchParams.get('q') === query.trim()
+    )
   }
 }
 
@@ -103,8 +105,11 @@ export class GranteeSearchPage extends SearchPage {
     await this.page.goto(localizedPath(GranteeSearchPage.PATH, this.locale))
   }
 
-  /** A grantee's name heading in the visible list. */
+  /**
+   * A grantee's name heading in the visible list. Project names are lower
+   * headings, and a project can carry its grantee's name.
+   */
   grantee(name: string): Locator {
-    return this.list.getByRole('heading', { name, exact: true })
+    return this.list.getByRole('heading', { level: 3, name, exact: true })
   }
 }
