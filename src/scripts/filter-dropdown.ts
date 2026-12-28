@@ -44,8 +44,11 @@ export function bindFilterDropdown(details: HTMLDetailsElement): void {
   document.addEventListener('pointercancel', endPress)
 
   details.addEventListener('focusout', (event: FocusEvent) => {
-    if (pressStartedInside) return
-    if (!details.contains(event.relatedTarget as Node)) {
+    const { relatedTarget } = event
+    // Only the Safari case: focus went to no element. Focus that moves to a
+    // control outside the dropdown still closes it.
+    if (relatedTarget === null && pressStartedInside) return
+    if (!details.contains(relatedTarget as Node)) {
       details.open = false
     }
   })
