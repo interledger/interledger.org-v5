@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect, afterAll } from 'vitest'
-import type { BlogSearchEntry } from '@/utils/main/blogSearch'
+import type { BlogSearchEntry } from '@/types/blog'
 import type { SearchResultContext } from './blog-search-result'
 
 // Pinned to a negative-offset zone before importing the module under test:

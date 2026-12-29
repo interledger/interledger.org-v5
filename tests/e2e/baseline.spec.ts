@@ -4,7 +4,7 @@ import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import {
   FOUNDATION_HOME_TITLE,
-  firstFoundationSubmenuLink,
+  firstSubmenuLink,
   uiString
 } from '../utils/siteData'
 import { NONEXISTENT_PATH } from '../utils/urls'
@@ -25,7 +25,7 @@ test.describe('Interledger Foundation Baseline E2E Tests', () => {
     page,
     request
   }) => {
-    const link = firstFoundationSubmenuLink()
+    const link = firstSubmenuLink()
     // An editor can point a menu link at a redirect source. The server applies
     // the real redirect rules, so ask it where the link ends up.
     const destinationUrl = (await request.get(link.item.href)).url()

@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 import { ContentPage } from '../pages/ContentPage'
 import { HomePage } from '../pages/HomePage'
+import { fetchBlogIndex } from '../utils/blogIndex'
 import { horizontalOverflow, textOutsideGutter } from '../utils/layout'
-import { firstFoundationSubmenuLink } from '../utils/siteData'
+import { firstSubmenuLink } from '../utils/siteData'
 import { NONEXISTENT_PATH } from '../utils/urls'
 
 interface LayoutCase {
@@ -45,7 +46,7 @@ test.describe('Mobile layout and navigation', () => {
     page,
     request
   }) => {
-    const link = firstFoundationSubmenuLink()
+    const link = firstSubmenuLink()
     // The link can be a redirect source. Ask the server where it ends up.
     const destinationUrl = (await request.get(link.item.href)).url()
     const home = new HomePage(page)
@@ -74,8 +75,7 @@ test.describe('Mobile layout and navigation', () => {
     page,
     request
   }) => {
-    const index = await request.get('/blog-search-index.json')
-    const posts: { postPath: string }[] = await index.json()
+    const posts = await fetchBlogIndex(request)
     expect(posts.length).toBeGreaterThan(0)
 
     await expectPageFitsScreen(page, { path: posts[0].postPath, status: 200 })
