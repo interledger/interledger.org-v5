@@ -4,7 +4,7 @@ import type { BlogSearchEntry } from '@/types/blog'
 /** The fields of `/blog-search-index.json` that the tests use. */
 export type BlogIndexEntry = Pick<
   BlogSearchEntry,
-  'title' | 'postPath' | 'locale'
+  'title' | 'postPath' | 'locale' | 'categories' | 'searchText'
 >
 
 /**

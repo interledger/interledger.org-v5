@@ -71,8 +71,9 @@ A failed test keeps a screenshot, a trace and a video in `test-results/`. Open a
 | `mobile.spec.ts`     | `mobile-safari` only: menu drawer, layout on one page per template                                                                                                                                                                                                   |
 | `a11y.spec.ts`       | axe (WCAG 2.0, 2.1 and 2.2, A and AA) on one page per template and a blog post. Serious and critical violations fail the test.                                                                                                                                       |
 | `forms.spec.ts`      | Contact and subscribe forms in EN and ES: required-field and format errors (`aria-invalid` and the accessible description), the reCAPTCHA error, success and a failed submit. Requests are intercepted and reCAPTCHA is blocked, so no test sends a real submission. |
+| `search.spec.ts`     | Blog and grantee search: a real entry from the search index is found (EN and ES), a query with no match shows the empty state, a failed index request shows the error state. A category pill (blog) and the year filter (grantees) keep the query.                   |
 
-Page objects in `tests/pages/`: `HomePage`, `ContentPage`, `NotFoundPage`, `MainNavigation` (foundation or summit menu, opens the drawer when needed), `LanguageSwitcher` (header pills or the drawer link), `BlogIndexPage`, `BlogPostPage`, `ContactFormPage` and `SubscribeFormPage`.
+Page objects in `tests/pages/`: `HomePage`, `ContentPage`, `NotFoundPage`, `MainNavigation` (foundation or summit menu, opens the drawer when needed), `LanguageSwitcher` (header pills or the drawer link), `BlogIndexPage`, `BlogPostPage`, `ContactFormPage`, `SubscribeFormPage`, `BlogSearchPage` and `GranteeSearchPage`.
 
 ## Folder structure
 

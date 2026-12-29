@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { uiString } from '../utils/siteData'
+import { type Locale, uiString } from '../utils/siteData'
 
 /** Page Object for the blog listing (`/blog/` and its pages). */
 export class BlogIndexPage {
@@ -12,22 +12,25 @@ export class BlogIndexPage {
   readonly postLinks: Locator
   readonly nextPageLink: Locator
 
-  constructor(page: Page) {
+  constructor(page: Page, locale: Locale = 'en') {
     this.page = page
     const main = page.getByRole('main')
     this.mainHeading = main.getByRole('heading', { level: 1 })
     this.postLinks = main
-      .getByRole('list', { name: uiString('aria.blog.posts_list') })
+      .getByRole('list', { name: uiString('aria.blog.posts_list', locale) })
       .getByRole('heading', { level: 3 })
       .getByRole('link')
       .filter({ visible: true })
     this.nextPageLink = page
       .getByRole('navigation', {
-        name: uiString('pagination.pages', 'en', {
-          label: uiString('blog.foundation.title')
+        name: uiString('pagination.pages', locale, {
+          label: uiString('blog.foundation.title', locale)
         })
       })
-      .getByRole('link', { name: uiString('pagination.next'), exact: true })
+      .getByRole('link', {
+        name: uiString('pagination.next', locale),
+        exact: true
+      })
   }
 
   async goto(path = '/blog/'): Promise<void> {
