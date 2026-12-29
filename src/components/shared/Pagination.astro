@@ -62,11 +62,17 @@ focus-visible:bg-link focus-visible:text-neutral-0 focus-visible:outline-none
 `
 ---
 
+{/*
+ * A disabled Previous or Next link has no href, and an <a> without href has
+ * no role, so its aria-label and aria-disabled are not allowed. role="link"
+ * keeps it announced as a disabled link.
+ */}
 <nav aria-label={pageLabel} class={paginationClasses}>
   <ul class={listClasses}>
     <li>
       <a
         href={prevUrl}
+        role={prevUrl ? undefined : 'link'}
         aria-disabled={!prevUrl || undefined}
         aria-label={prevLabel}
         class={twMerge(linkClasses, iconLinkClasses)}
@@ -102,6 +108,7 @@ focus-visible:bg-link focus-visible:text-neutral-0 focus-visible:outline-none
     <li>
       <a
         href={nextUrl}
+        role={nextUrl ? undefined : 'link'}
         aria-disabled={!nextUrl || undefined}
         aria-label={nextLabel}
         class={twMerge(linkClasses, iconLinkClasses)}

@@ -69,6 +69,7 @@ A failed test keeps a screenshot, a trace and a video in `test-results/`. Open a
 | `i18n.spec.ts`       | EN and ES homepages (`lang`, title, `hreflang`). The language switch on the homepage and on a content page.                    |
 | `blog.spec.ts`       | Blog listing and its next page, a post card, a post from `blog-search-index.json`                                              |
 | `mobile.spec.ts`     | `mobile-safari` only: menu drawer, layout on one page per template                                                             |
+| `a11y.spec.ts`       | axe (WCAG 2.0, 2.1 and 2.2, A and AA) on one page per template and a blog post. Serious and critical violations fail the test. |
 
 Page objects in `tests/pages/`: `HomePage`, `ContentPage`, `NotFoundPage`, `MainNavigation` (foundation or summit menu, opens the drawer when needed), `LanguageSwitcher` (header pills or the drawer link), `BlogIndexPage` and `BlogPostPage`.
 
