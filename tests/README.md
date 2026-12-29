@@ -56,7 +56,7 @@ If a server is already running at `http://localhost:1104`, local runs reuse it (
 
 ## Browsers and CI
 
-The suite runs in Chromium, Firefox and WebKit (desktop). In CI, `.github/workflows/playwright.yml` runs one job per browser on PRs to `staging` and `playground`. Each job builds the site, runs its browser and uploads `playwright-report/` and `test-results/` as the `playwright-<browser>` artifact.
+The suite runs in Chromium, Firefox and WebKit (desktop) and in `mobile-safari` (iPhone 15, WebKit). `tests/e2e/mobile.spec.ts` runs only in `mobile-safari`. It checks the menu drawer and, on one page per main template, that the content fits the screen and that text keeps the 16px side gap (`tests/utils/layout.ts`). In CI, `.github/workflows/playwright.yml` runs one job per browser on PRs to `staging` and `playground`. Each job builds the site, runs its browser and uploads `playwright-report/` and `test-results/` as the `playwright-<browser>` artifact.
 
 A failed test keeps a screenshot, a trace and a video in `test-results/`. Open a trace with `pnpm exec playwright show-trace <path>/trace.zip`.
 
@@ -113,6 +113,7 @@ test('blog index loads', async ({ page }) => {
 ### Conventions
 
 - Find elements by role, label or landmark (`getByRole`), not by CSS.
+- `html` and `body` use `overflow-x: clip`, so a too-wide element never adds a scrollbar. It is cut off. Use `horizontalOverflow()`, which reads `body.scrollWidth`. `documentElement.scrollWidth` always equals the viewport.
 - Never match text that editors control: MDX body text, page titles from Strapi or the navigation labels as literals. PR checks build the PR merged with `staging`, so one content edit would fail every open PR.
 - Read expected values from the repo with `tests/utils/siteData.ts`: UI strings from `src/data/ui.ts`, menu entries from the navigation JSON. A test then follows the content instead of a copy of it.
 - If no role, label or landmark identifies an element, add a `data-testid` to the component in `src/`.

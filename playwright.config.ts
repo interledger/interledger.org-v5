@@ -5,6 +5,8 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = 1104
 const BASE_URL = `http://localhost:${PORT}`
 const isCI = !!process.env.CI
+/** Specs that test mobile layout. Desktop projects skip them. */
+const MOBILE_ONLY_SPECS = '**/mobile.spec.ts'
 
 /**
  * Playwright E2E config for the Astro site.
@@ -30,9 +32,23 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } }
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: MOBILE_ONLY_SPECS
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testIgnore: MOBILE_ONLY_SPECS
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testIgnore: MOBILE_ONLY_SPECS
+    },
+    // The site is mobile-first. iPhone 15 runs in WebKit, like Safari on iOS.
+    { name: 'mobile-safari', use: { ...devices['iPhone 15'] } }
   ],
 
   webServer: {
