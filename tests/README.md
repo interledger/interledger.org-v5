@@ -67,7 +67,7 @@ tests/
 ├── README.md           # This file
 ├── e2e/                # Spec files (*.spec.ts) — only these are executed
 ├── pages/              # Page Object Model classes
-└── utils/              # Shared helpers (add as the suite grows)
+└── utils/              # Shared helpers: web server, expected values from the repo
 ```
 
 `playwright.config.ts` sets `testDir` to `./tests`. Specs live under `e2e/`; Page Objects under `pages/` are not picked up as tests.
@@ -112,8 +112,11 @@ test('blog index loads', async ({ page }) => {
 
 ### Conventions
 
-- Prefer role/label locators (`getByRole`) over brittle CSS when possible.
+- Find elements by role, label or landmark (`getByRole`), not by CSS.
+- Never match text that editors control: MDX body text, page titles from Strapi or the navigation labels as literals. PR checks build the PR merged with `staging`, so one content edit would fail every open PR.
+- Read expected values from the repo with `tests/utils/siteData.ts`: UI strings from `src/data/ui.ts`, menu entries from the navigation JSON. A test then follows the content instead of a copy of it.
+- If no role, label or landmark identifies an element, add a `data-testid` to the component in `src/`.
 - Internal page URLs end with `/` (site convention).
 - A missing page keeps the requested URL, renders the custom 404 page and returns HTTP 404. Assert both the status and the heading.
-- Keep application code (`src/`) out of E2E PRs unless the product behavior itself must change.
+- Keep other application code (`src/`) out of E2E PRs unless the product behavior itself must change.
 - Run `pnpm run format` and `pnpm run lint` before opening a PR. Target branch: `staging`.

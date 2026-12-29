@@ -1,4 +1,5 @@
 import type { Locator, Page, Response } from '@playwright/test'
+import { uiString } from '../utils/siteData'
 import { NONEXISTENT_PATH } from '../utils/urls'
 
 /**
@@ -13,13 +14,14 @@ export class NotFoundPage {
 
   constructor(page: Page) {
     this.page = page
-    // Copy uses a unicode ellipsis (`…`), not three ASCII dots.
     this.heading = page.getByRole('heading', {
       level: 1,
-      name: /page not found/i
+      name: uiString('not_found.title'),
+      exact: true
     })
     this.returnHomeLink = page.getByRole('link', {
-      name: /return to homepage/i
+      name: uiString('not_found.cta_home'),
+      exact: true
     })
   }
 
