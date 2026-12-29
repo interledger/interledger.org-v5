@@ -1,3 +1,5 @@
+import type { Locale } from './siteData'
+
 /** Shared path constants for E2E specs and Page Objects. */
 
 /** Path that is not in any content collection or static route. */
@@ -25,3 +27,8 @@ export const TEMPLATE_PAGES: TemplatePage[] = [
   { path: '/es/', status: 200 },
   { path: NONEXISTENT_PATH, status: 404 }
 ]
+
+/** `path` with the locale prefix that the site uses for `locale`. */
+export function localizedPath(path: string, locale: Locale): string {
+  return locale === 'en' ? path : `/${locale}${path}`
+}

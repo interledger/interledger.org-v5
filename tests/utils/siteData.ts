@@ -18,13 +18,17 @@ import { formatDocumentTitle } from '../../src/utils/shared/documentTitle'
 export type Locale = keyof typeof ui
 export type UiKey = keyof (typeof ui)['en']
 
-/** A UI string with its `{name}` placeholders filled in. */
+/**
+ * A UI string with its `{name}` placeholders filled in. An empty translation
+ * falls back to English, as `useTranslations` does on the site.
+ */
 export function uiString(
   key: UiKey,
   locale: Locale = 'en',
   values: Record<string, string> = {}
 ): string {
-  const template = (ui[locale] as Record<UiKey, string>)[key]
+  const template =
+    (ui[locale] as Partial<Record<UiKey, string>>)[key] || ui.en[key]
   return Object.entries(values).reduce(
     (text, [name, value]) => text.replaceAll(`{${name}}`, value),
     template
