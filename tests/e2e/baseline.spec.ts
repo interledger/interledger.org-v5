@@ -31,7 +31,8 @@ test.describe('Interledger Foundation Baseline E2E Tests', () => {
 
   test('nonexistent URL displays custom 404 page', async ({ page }) => {
     const notFound = new NotFoundPage(page)
-    await notFound.gotoNonexistent()
+    const response = await notFound.gotoNonexistent()
+    expect(response?.status()).toBe(404)
     await expect(page).toHaveURL(new RegExp(`${NONEXISTENT_PATH}$`))
     await expect(notFound.heading).toBeVisible()
     await expect(notFound.returnHomeLink).toBeVisible()
