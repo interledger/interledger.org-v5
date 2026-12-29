@@ -76,6 +76,22 @@ A failed test keeps a screenshot, a trace and a video in `test-results/`. Open a
 
 Page objects in `tests/pages/`: `HomePage`, `ContentPage`, `NotFoundPage`, `MainNavigation` (foundation or summit menu, opens the drawer when needed), `LanguageSwitcher` (header pills or the drawer link), `BlogIndexPage`, `BlogPostPage`, `ContactFormPage`, `SubscribeFormPage`, `BlogSearchPage` and `GranteeSearchPage`.
 
+## Preview smoke suite
+
+`playwright.preview.config.ts` runs `tests/preview/` against a Netlify deploy preview, in Chromium only. It checks what the static build cannot show:
+
+| Spec                | Covers                                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `redirects.spec.ts` | The first enabled rule of each `redirects.json` category, and every `public/_redirects` rule with a sample path. Netlify uses the first rule that matches, so the test does too.            |
+| `headers.spec.ts`   | `X-Robots-Tag: noindex`, and each `[[headers]]` rule in `netlify.toml` on a sample file. The most specific rule wins. A rule with no file to sample is listed as a skipped-rule annotation. |
+| `smoke.spec.ts`     | A missing page returns 404 with the custom page. Images load through `/.netlify/images`.                                                                                                    |
+
+```sh
+PREVIEW_URL=https://deploy-preview-<n>--interledger-org-v5.netlify.app pnpm run test:e2e:preview
+```
+
+In CI, `.github/workflows/playwright-preview.yml` waits for the preview of the PR's head commit (`tests/utils/waitForPreview.mjs` polls the `netlify/interledger-org-v5/deploy-preview` commit status), then runs the suite. It runs only for PRs from this repository: Netlify holds a fork's preview until someone approves its deploy request.
+
 ## Folder structure
 
 ```text

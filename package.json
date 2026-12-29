@@ -20,6 +20,7 @@
     "test:e2e:build": "IMAGE_CDN=on pnpm run build",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
+    "test:e2e:preview": "playwright test -c playwright.preview.config.ts",
     "optimize:images": "tsx ./scripts/optimize-images.ts",
     "prebuild": "node scripts/evict-content-store.mjs && pnpm run optimize:images",
     "sync:sessionize": "tsx ./scripts/sync-sessionize.ts",
