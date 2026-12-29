@@ -30,7 +30,7 @@ Playwright starts `tests/utils/serveDist.mjs` on **port 1104**. The port is not 
 
 - `_redirects` rules apply, including the rules Astro adds.
 - A missing page returns HTTP 404 and shows the custom 404 page.
-- `/.netlify/images` URLs return transformed images.
+- `/.netlify/images` URLs redirect to the source image. The script puts a small proxy in front of `netlify dev` for this. `netlify dev` encodes each image again with no cache, and on a CI runner a page with 30 images then takes longer than the test timeout. The proxy passes every other request through unchanged, and a missing source image still returns 404.
 
 `netlify dev` does not apply the `[[headers]]` rules from `netlify.toml` or the build plugins. Those are checked on the deploy preview.
 
