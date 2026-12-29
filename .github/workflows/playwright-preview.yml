@@ -1,0 +1,53 @@
+name: Preview Smoke Tests
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - playground
+
+concurrency:
+  group: playwright-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Preview smoke (chromium)
+    # Netlify holds a fork's preview until a maintainer approves its deploy
+    # request, so a fork PR may never get one. Run for same-repo PRs only.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Wait for the Netlify deploy preview
+        id: preview
+        run: node tests/utils/waitForPreview.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run the preview smoke tests
+        run: pnpm run test:e2e:preview
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+      - name: Upload the report and failure artifacts
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-preview
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
